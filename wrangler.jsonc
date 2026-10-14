@@ -1,0 +1,25 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "femkedemuynck",
+	"compatibility_date": "2026-10-14",
+	"compatibility_flags": [
+		"nodejs_als"
+	],
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	},
+	"workers_dev": true,
+	"preview_urls": true,
+	"observability": {
+		"enabled": true
+	},
+	// Public configuration. Secrets (DATABASE_URL, AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID,
+	// AWS_SECRET_ACCESS_KEY, AUTH_SECRET, PAYMENT_WEBHOOK_SECRET) are set with `wrangler secret put`.
+	"vars": {
+		"AWS_REGION": "eu-central-1",
+		"MEDIA_BUCKET_PUBLIC": "media-public",
+		"MEDIA_BUCKET_PRIVATE": "media-private"
+	}
+}

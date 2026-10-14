@@ -1,0 +1,24 @@
+/* Self-hosted fonts (no Google hotlinking: GDPR + speed). Design system §1.5 */
+
+/* Cormorant Garamond: italic 300/400/500 (the voice), roman 400/500 (sub-heads). Never 600/700. */
+@import '@fontsource/cormorant-garamond/latin-300-italic.css';
+@import '@fontsource/cormorant-garamond/latin-400-italic.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+
+/* DM Sans: body, UI, spaced caps (variable, optical sizing) */
+@import '@fontsource-variable/dm-sans/opsz.css';
+@import '@fontsource-variable/dm-sans/opsz-italic.css';
+
+/* Allura: signature only, max one moment per page */
+@import '@fontsource/allura/latin-400.css';
+
+/* Metric-matched fallback so italic headlines don't jump on load */
+@font-face {
+	font-family: 'Cormorant Fallback';
+	src: local('Georgia');
+	size-adjust: 88%;
+	ascent-override: 92%;
+	descent-override: 29%;
+}
