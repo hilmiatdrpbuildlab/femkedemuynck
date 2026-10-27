@@ -11,9 +11,10 @@
 
 	const nav = [
 		{ href: '/over', label: 'Over' },
+		{ href: '/ugc', label: 'UGC' },
+		{ href: '/mediakit', label: 'Media kit' },
 		{ href: '/academy', label: 'Academy' },
 		{ href: '/brieven', label: 'Brieven' },
-		{ href: '/gidsen', label: 'Gidsen' },
 		{ href: '/contact', label: 'Contact' }
 	];
 	const isActive = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(href + '/');
@@ -53,7 +54,7 @@
 
 		<div class="hidden items-center gap-7 lg:flex">
 			<a href={account.href} class="type-eyebrow border-b border-transparent pb-1 text-bordeaux transition-colors duration-400 hover:border-bordeaux">{account.label}</a>
-			<Button href="/contact" variant="secondary" size="sm">Plan een gesprek</Button>
+			<Button href="/ugc#contact" size="sm">Samenwerken</Button>
 		</div>
 
 		<button
@@ -81,7 +82,7 @@
 			{/each}
 		</ul>
 		<div class="mt-10 flex flex-col gap-4">
-			<Button href="/contact" variant="secondary" full onclick={() => (menuOpen = false)}>Plan een gesprek</Button>
+			<Button href="/ugc#contact" full onclick={() => (menuOpen = false)}>Samenwerken</Button>
 			<a href={account.href} class="type-eyebrow self-start border-b border-bordeaux pb-1 text-bordeaux" onclick={() => (menuOpen = false)}>{account.label}</a>
 		</div>
 	</nav>

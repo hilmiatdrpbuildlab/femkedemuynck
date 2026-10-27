@@ -26,6 +26,9 @@
 		return Object.fromEntries((field.fields ?? []).map((f) => [f.key, f.kind === 'boolean' ? false : '']));
 	}
 	const items = $derived(Array.isArray(value) ? (value as Record<string, unknown>[]) : []);
+	// Long lists (a video library) fold each item to one line; short ones stay open.
+	const folded = $derived(items.length > 6);
+	const itemTitle = (item: Record<string, unknown>) => String(item[field.fields?.[0]?.key ?? ''] ?? '').slice(0, 60);
 
 	function move(i: number, d: -1 | 1) {
 		const arr = items.slice();
@@ -73,6 +76,25 @@
 			{/if}
 		</div>
 		{#if !media.length}<p class="text-caption text-ink-soft">Nog geen beelden. Upload ze in <a class="link-quiet" href="/admin/media">Media</a>.</p>{/if}
+	{:else if field.kind === 'image'}
+		{@const picked = media.find((m) => m.id === value)}
+		{@const url = picked ? picked.url : /^https?:/.test(String(value ?? '')) ? String(value) : ''}
+		<div class="flex items-center gap-3">
+			<div class="flex flex-1 flex-col gap-2">
+				<select {id} class={cn(input, 'cursor-pointer')} value={picked ? String(value) : ''} onchange={(e) => (value = e.currentTarget.value)}>
+					<option value="">Uit de mediabibliotheek…</option>
+					{#each media as m (m.id)}<option value={m.id}>{m.filename} · {m.alt}</option>{/each}
+				</select>
+				<input
+					class={input}
+					placeholder="…of plak een URL (https://)"
+					value={picked ? '' : String(value ?? '')}
+					oninput={(e) => (value = e.currentTarget.value.trim())}
+					aria-label="{field.label}: URL"
+				/>
+			</div>
+			{#if url}<img src={url} alt="" class="size-12 rounded-sm border border-line-soft bg-paper object-contain" />{/if}
+		</div>
 	{:else if field.kind === 'strings'}
 		<textarea
 			{id}
@@ -86,14 +108,15 @@
 		<ol class="flex flex-col gap-3">
 			{#each items as item, i (i)}
 				<li class="border border-line-soft bg-paper p-3">
-					<div class="mb-2 flex items-center justify-between">
-						<span class="type-eyebrow text-ink-soft">{field.itemLabel ?? 'item'} {i + 1}</span>
+					<details open={!folded}>
+					<summary class="mb-2 flex cursor-pointer list-none items-center justify-between gap-3">
+						<span class="type-eyebrow truncate text-ink-soft">{field.itemLabel ?? 'item'} {i + 1}{#if folded && itemTitle(item)} · <span class="text-bordeaux">{itemTitle(item)}</span>{/if}</span>
 						<span class="flex gap-3 text-caption">
 							<button type="button" class="cursor-pointer text-bordeaux disabled:opacity-30" disabled={i === 0} onclick={() => move(i, -1)} aria-label="Omhoog">▲</button>
 							<button type="button" class="cursor-pointer text-bordeaux disabled:opacity-30" disabled={i === items.length - 1} onclick={() => move(i, 1)} aria-label="Omlaag">▼</button>
 							<button type="button" class="type-eyebrow cursor-pointer text-ink-soft hover:text-bordeaux" onclick={() => (value = items.filter((_, j) => j !== i))}>Verwijder</button>
 						</span>
-					</div>
+					</summary>
 					<div class="flex flex-col gap-3">
 						{#each field.fields ?? [] as sub (sub.key)}
 							<FieldInput
@@ -111,6 +134,7 @@
 							/>
 						{/each}
 					</div>
+					</details>
 				</li>
 			{/each}
 		</ol>

@@ -36,7 +36,7 @@
 						<dd class="mt-1">Gent · België · op afspraak</dd>
 					</div>
 				</dl>
-				<StripedFrame label="Studio · 4:3" ratio="4/3" class="mt-12 hidden w-full max-w-sm lg:block" />
+				<StripedFrame src="/images/fdm-studio-flatlay.jpg" alt="Laptop, leesbril en koptelefoon op een travertin tafel: de werkplek van Femke." ratio="4/5" class="mt-12 hidden w-full max-w-xs lg:block" />
 			</div>
 
 			<div class="lg:col-span-6 lg:col-start-7">

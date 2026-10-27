@@ -6,8 +6,10 @@
  * Text fields of kind 'rich' accept the brand-safe inline grammar (see utils/inline.ts):
  * *italic* and [link](/url). No colour, no font size: the design system decides those.
  */
+import { creatorSchemas } from './schema-creator';
 
-export type FieldKind = 'text' | 'textarea' | 'rich' | 'heading' | 'select' | 'boolean' | 'media' | 'strings' | 'list';
+// 'image' holds a media-library id or a full URL (e.g. a logo hosted elsewhere).
+export type FieldKind = 'text' | 'textarea' | 'rich' | 'heading' | 'select' | 'boolean' | 'media' | 'image' | 'strings' | 'list';
 
 export interface Field {
 	key: string;
@@ -20,7 +22,7 @@ export interface Field {
 	itemLabel?: string; // for 'list'
 }
 
-export type BlockGroup = 'Editoriaal' | 'Academy' | 'Overzicht';
+export type BlockGroup = 'Editoriaal' | 'Academy' | 'Overzicht' | 'Creator';
 
 export interface BlockSchema {
 	type: string;
@@ -29,7 +31,7 @@ export interface BlockSchema {
 	description: string;
 	fields: Field[];
 	defaults: Record<string, unknown>;
-	/** How many Allura (script) moments this block contributes. Max one per page. */
+	/** How many Allura (script) moments this block contributes. Max MAX_SCRIPT_MOMENTS per page. */
 	scriptMoments?: (props: Record<string, unknown>) => number;
 }
 
@@ -48,7 +50,7 @@ const surface: Field = {
 
 const headingHint = 'Zet één woord tussen *sterretjes* om het romein te zetten, zoals in het merkboek.';
 
-export const blockSchemas: BlockSchema[] = [
+const baseSchemas: BlockSchema[] = [
 	/* ---------------- Editoriaal ---------------- */
 	{
 		type: 'hero',
@@ -319,7 +321,8 @@ export const blockSchemas: BlockSchema[] = [
 			{ key: 'primaryLabel', label: 'Knop', kind: 'text' },
 			{ key: 'primaryHref', label: 'Knop link', kind: 'text' },
 			{ key: 'note', label: 'Kleine noot onder de knop', kind: 'text' },
-			{ key: 'proof', label: 'Bewijsregel (italic cijfer)', kind: 'text', hint: 'Bijv. 100+ merksamenwerkingen' }
+			{ key: 'proof', label: 'Bewijsregel (italic cijfer)', kind: 'text', hint: 'Bijv. 100+ merksamenwerkingen' },
+			{ key: 'portraitMediaId', label: 'Portret', kind: 'media' }
 		],
 		defaults: {
 			eyebrow: 'The Paid Creator Academy',
@@ -328,7 +331,8 @@ export const blockSchemas: BlockSchema[] = [
 			primaryLabel: 'Bekijk de modules',
 			primaryHref: '#curriculum',
 			note: '',
-			proof: '100+ merksamenwerkingen'
+			proof: '100+ merksamenwerkingen',
+			portraitMediaId: ''
 		}
 	},
 	{
@@ -452,10 +456,21 @@ export const blockSchemas: BlockSchema[] = [
 		group: 'Academy',
 		description: 'Logo’s in één kleur Espresso op 55%, royale ruimte, geen carrousel.',
 		fields: [
-			{ key: 'label', label: 'Bewijsregel', kind: 'text' },
-			{ key: 'brands', label: 'Merken', kind: 'strings' }
+			{ key: 'label', label: 'Titel (eyebrow)', kind: 'text', hint: 'Bijv. Merken waarmee ik samenwerkte' },
+			{
+				key: 'logos',
+				label: 'Logo’s',
+				kind: 'list',
+				itemLabel: 'logo',
+				fields: [
+					{ key: 'name', label: 'Merk', kind: 'text', required: true },
+					{ key: 'mediaId', label: 'Logo (png of svg)', kind: 'media' }
+				]
+			},
+			{ key: 'brands', label: 'Merken zonder logo (namen)', kind: 'strings', hint: 'Eén per regel. Wordt in DM Sans caps gezet.' },
+			surface
 		],
-		defaults: { label: 'Samenwerkingen met 100+ merken', brands: [] }
+		defaults: { label: 'Merken waarmee ik samenwerkte', logos: [], brands: [], surface: 'paper' }
 	},
 	{
 		type: 'faq',
@@ -483,7 +498,15 @@ export const blockSchemas: BlockSchema[] = [
 	}
 ];
 
+export const blockSchemas: BlockSchema[] = [...baseSchemas, ...creatorSchemas];
+
 export const schemaByType: Record<string, BlockSchema> = Object.fromEntries(blockSchemas.map((s) => [s.type, s]));
+
+/**
+ * Allura is a moment, not a style. The brand book allowed one per page; Femke's own 2026 pages
+ * use a tagline word, a greeting and a label, so the editor now warns above three.
+ */
+export const MAX_SCRIPT_MOMENTS = 3;
 
 export function scriptMomentCount(blocks: Array<{ type: string; props: Record<string, unknown> }>): number {
 	return blocks.reduce((n, b) => n + (schemaByType[b.type]?.scriptMoments?.(b.props) ?? 0), 0);

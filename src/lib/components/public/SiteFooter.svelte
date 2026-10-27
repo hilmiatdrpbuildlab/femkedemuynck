@@ -8,6 +8,8 @@
 			title: 'Maison Bordeaux',
 			links: [
 				{ href: '/over', label: 'Over Femke' },
+				{ href: '/ugc', label: 'UGC-portfolio' },
+				{ href: '/mediakit', label: 'Media kit' },
 				{ href: '/academy', label: 'The Paid Creator Academy' },
 				{ href: '/brieven', label: 'Brieven' },
 				{ href: '/gidsen', label: 'Gidsen & e-books' },

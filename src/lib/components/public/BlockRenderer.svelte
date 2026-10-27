@@ -3,9 +3,11 @@
 	import type { BlockContext } from '$lib/blocks/context';
 	import type { Block } from '$lib/types';
 	import StickyBuyBar from './StickyBuyBar.svelte';
+	import VideoLightbox from './creator/VideoLightbox.svelte';
 
 	let { blocks, ctx }: { blocks: Block[]; ctx: BlockContext } = $props();
 	const hasOffer = $derived(blocks.some((b) => b.type === 'offer'));
+	const hasVideo = $derived(blocks.some((b) => ['video-showcase', 'video-library', 'hook-test'].includes(b.type)));
 </script>
 
 {#each blocks as block, index (block.id)}
@@ -16,6 +18,8 @@
 		</div>
 	{/if}
 {/each}
+
+{#if hasVideo}<VideoLightbox />{/if}
 
 {#if hasOffer && ctx.plans.length && !ctx.preview}
 	<StickyBuyBar plans={ctx.plans} />

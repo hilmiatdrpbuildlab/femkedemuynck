@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull, lte, or } from 'drizzle-orm';
 import type { BlockContext, CardItem } from '$lib/blocks/context';
-import { blockSchemas, schemaByType, scriptMomentCount, type Field } from '$lib/blocks/schema';
+import { blockSchemas, MAX_SCRIPT_MOMENTS, schemaByType, scriptMomentCount, type Field } from '$lib/blocks/schema';
 import type { Block, Media, Page, Post } from '$lib/types';
 import { plainText } from '$lib/utils/inline';
 import { planViews } from './commerce';
@@ -83,7 +83,7 @@ export async function buildContext(blocks: Block[], preview = false, allMedia = 
 	}
 	if (types.has('cards')) [ctx.letters, ctx.guides] = await Promise.all([postCards('brief', 3), postCards('gids', 3)]);
 
-	const ids = blocks.flatMap((b) => ['portraitMediaId', 'mediaId'].map((k) => b.props[k])).filter((v): v is string => typeof v === 'string' && !!v);
+	const ids = blocks.flatMap((b) => mediaIdsIn(b.props));
 	if (allMedia || ids.length) {
 		const ms = await useDb()
 			.select()
@@ -95,6 +95,16 @@ export async function buildContext(blocks: Block[], preview = false, allMedia = 
 		}
 	}
 	return ctx;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Every media id in a block's props, including inside list items (e.g. brand logos). Image fields may also hold URLs. */
+function mediaIdsIn(value: unknown): string[] {
+	if (typeof value === 'string') return UUID.test(value) ? [value] : [];
+	if (Array.isArray(value)) return value.flatMap(mediaIdsIn);
+	if (value && typeof value === 'object') return Object.values(value).flatMap(mediaIdsIn);
+	return [];
 }
 
 /** Context for the CMS preview: every data source, plus all public media, since the draft can change. */
@@ -128,8 +138,8 @@ export function validateBlocks(blocks: Block[]): BlockIssue[] {
 			if (f.required && emptyValue(f, b.props[f.key])) issues.push({ blockId: b.id, message: `${schema.label}: “${f.label}” is nog leeg.` });
 		}
 	}
-	if (scriptMomentCount(blocks) > 1)
-		issues.push({ blockId: null, message: 'Er staat meer dan één Allura-moment op deze pagina. Houd er één: een naam, een handtekening.' });
+	if (scriptMomentCount(blocks) > MAX_SCRIPT_MOMENTS)
+		issues.push({ blockId: null, message: `Er staan meer dan ${MAX_SCRIPT_MOMENTS} Allura-momenten op deze pagina. Houd het bij een naam, een groet, een woord.` });
 	return issues;
 }
 

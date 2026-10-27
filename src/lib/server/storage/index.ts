@@ -41,10 +41,20 @@ const encodeKey = (key: string) => key.split('/').map(encodeURIComponent).join('
 /** Path-style URL: {endpoint}/{bucket}/{key} (Neon does not support virtual-hosted style). */
 const objectUrl = (b: Bucket, key: string) => `${AWS_ENDPOINT_URL_S3!.replace(/\/$/, '')}/${bucketName(b)}/${encodeKey(key)}`;
 
+/**
+ * Server-side S3 calls use query-signed (presigned) URLs rather than an Authorization header.
+ * From Cloudflare Workers, header-signed requests to Neon storage were intermittently rejected
+ * with 403; query signing works reliably (it is also what browsers use for uploads).
+ */
+async function s3fetch(b: Bucket, key: string, method: 'GET' | 'HEAD' | 'PUT' | 'DELETE', init: RequestInit = {}): Promise<Response> {
+	const signed = await s3!.sign(`${objectUrl(b, key)}?X-Amz-Expires=300`, { method, aws: { signQuery: true, allHeaders: false } });
+	return fetch(signed.url, { ...init, method });
+}
+
 export const storage = {
 	async put(bucket: Bucket, key: string, bytes: Uint8Array, mime: string): Promise<void> {
 		if (s3) {
-			const res = await s3.fetch(objectUrl(bucket, key), { method: 'PUT', body: bytes as BodyInit, headers: { 'content-type': mime } });
+			const res = await s3fetch(bucket, key, 'PUT', { body: bytes as BodyInit, headers: { 'content-type': mime } });
 			if (!res.ok) throw new Error(`Opslag weigerde het bestand (${res.status}).`);
 			return;
 		}
@@ -56,9 +66,12 @@ export const storage = {
 
 	async get(bucket: Bucket, key: string): Promise<{ body: BodyInit; type?: string } | null> {
 		if (s3) {
-			const res = await s3.fetch(objectUrl(bucket, key));
+			const res = await s3fetch(bucket, key, 'GET');
 			if (res.status === 404) return null;
-			if (!res.ok) throw new Error(`Opslag gaf ${res.status}.`);
+			if (!res.ok) {
+				console.warn('[storage] GET', res.status, bucketName(bucket), key, await res.text().catch(() => ''));
+				throw new Error(`Opslag gaf ${res.status}.`);
+			}
 			return { body: res.body as BodyInit, type: res.headers.get('content-type') ?? undefined };
 		}
 		const [b] = await useDb().select().from(mediaBlobs).where(eq(mediaBlobs.key, `${bucket}/${key}`)).limit(1);
@@ -66,14 +79,21 @@ export const storage = {
 	},
 
 	async exists(bucket: Bucket, key: string): Promise<boolean> {
-		if (s3) return (await s3.fetch(objectUrl(bucket, key), { method: 'HEAD' })).ok;
+		if (s3) {
+			// A one-byte ranged GET, not HEAD: through Cloudflare's network a signed HEAD can reach the bucket
+			// as a GET and fail the signature check (403).
+			const res = await s3fetch(bucket, key, 'GET', { headers: { range: 'bytes=0-0' } });
+			await res.body?.cancel();
+			if (!res.ok) console.warn('[storage] exists', res.status, bucketName(bucket), key);
+			return res.ok;
+		}
 		const [b] = await useDb().select({ key: mediaBlobs.key }).from(mediaBlobs).where(eq(mediaBlobs.key, `${bucket}/${key}`)).limit(1);
 		return !!b;
 	},
 
 	async delete(bucket: Bucket, key: string): Promise<void> {
 		if (s3) {
-			await s3.fetch(objectUrl(bucket, key), { method: 'DELETE' });
+			await s3fetch(bucket, key, 'DELETE');
 			return;
 		}
 		await useDb().delete(mediaBlobs).where(eq(mediaBlobs.key, `${bucket}/${key}`));

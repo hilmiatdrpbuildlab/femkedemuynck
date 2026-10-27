@@ -6,6 +6,7 @@
 	import { str, type BlockProps } from './types';
 
 	let { props, ctx }: BlockProps = $props();
+	const media = $derived(ctx.media[str(props.portraitMediaId)]);
 	const proof = $derived(str(props.proof).match(/^(\S+)\s+(.*)$/));
 </script>
 
@@ -34,7 +35,7 @@
 				{/if}
 			</div>
 			<div class="relative lg:col-span-5">
-				<StripedFrame label="Portret · 4:5" class="mx-auto w-[min(100%,24rem)]" />
+				<StripedFrame src={media?.url} alt={media?.alt} label="Portret · 4:5" class="mx-auto w-[min(100%,24rem)]" />
 				<Stamp
 					class="absolute -bottom-8 -left-2 bg-paper sm:left-4"
 					size={124}

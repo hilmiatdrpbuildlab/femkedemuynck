@@ -1,5 +1,5 @@
 <!--
-	Button: square corners, DM Sans 500 caps at 0.22em, 48px tall.
+	Button: pill shape (Femke’s 2026 direction), DM Sans 500 caps at 0.2em, 48px tall.
 	primary = Bordeaux fill + Ivoire text; hover = Bordeaux-deep over 400ms.
 	No icon arrows, no scale, no shadow. One primary per view.
 	Copy is stored in sentence case; caps come from CSS.
@@ -34,7 +34,7 @@
 
 	const base =
 		'inline-flex items-center justify-center gap-3 font-sans font-medium uppercase text-center ' +
-		'tracking-[0.22em] transition-colors duration-400 ease-quiet cursor-pointer ' +
+		'tracking-[0.2em] transition-colors duration-400 ease-quiet cursor-pointer ' +
 		'disabled:opacity-40 disabled:pointer-events-none';
 	const variants: Record<Variant, string> = {
 		primary: 'bg-bordeaux text-ivoire hover:bg-bordeaux-deep',
@@ -43,7 +43,7 @@
 		inverse: 'border border-ivoire text-ivoire hover:bg-ivoire hover:text-bordeaux'
 	};
 	const sizes = { sm: 'h-9 px-5 text-[0.6875rem]', md: 'h-12 px-8 text-xs', lg: 'h-14 px-10 text-xs' };
-	const cls = $derived(cn(base, variants[variant], variant === 'quiet' ? '' : sizes[size], full && 'w-full', klass));
+	const cls = $derived(cn(base, variants[variant], variant === 'quiet' ? '' : cn(sizes[size], 'rounded-full'), full && 'w-full', klass));
 </script>
 
 {#if href}

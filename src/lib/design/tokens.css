@@ -6,7 +6,8 @@
  * Four rules:
  * 1. Paper, never white. #FFF and #000 don't exist in this codebase.
  * 2. Italic is the voice. Every headline is Cormorant Garamond italic.
- * 3. Lines, not boxes. 1px Bordeaux hairlines + whitespace.
+ * 3. Lines and soft shapes. 1px Bordeaux hairlines, pills and rounded colour cards
+ *    (Femke's 2026 direction, see byfxm.com/ugc), never drop-shadowed boxes.
  * 4. Slow interactions. One property, ~400ms. Nothing bounces.
  */
 
@@ -85,12 +86,37 @@
 
 	/* ---- shape, depth, motion ---- */
 	--radius-none: 0;
-	--radius-xs: 2px; /* inputs, cards: barely there */
-	--radius-full: 9999px; /* stamps, avatars */
+	--radius-xs: 2px; /* CMS chrome */
+	--radius-sm: 10px; /* fields, small tiles */
+	--radius-md: 20px; /* colour cards, stats bar */
+	--radius-lg: 28px; /* phone frames, large panels */
+	--radius-arch: 999px 999px 0 0; /* arched portraits */
+	--radius-full: 9999px; /* pills, stamps, avatars */
 	--shadow-paper:
 		0 1px 0 color-mix(in oklab, var(--color-bordeaux) 12%, transparent),
 		0 24px 48px -28px color-mix(in oklab, var(--color-espresso) 28%, transparent);
+	/* lifted paper: polaroids, phone frames */
+	--shadow-lift: 0 18px 40px -22px color-mix(in oklab, var(--color-espresso) 45%, transparent);
 	--ease-quiet: cubic-bezier(0.22, 0.61, 0.36, 1);
+	--animate-marquee: marquee 55s linear infinite;
+	--animate-twinkle: twinkle 3s ease-in-out infinite;
+
+	@keyframes marquee {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+	@keyframes twinkle {
+		0%,
+		100% {
+			opacity: 1;
+			transform: scale(1);
+		}
+		50% {
+			opacity: 0.45;
+			transform: scale(0.8);
+		}
+	}
 	--default-transition-duration: 400ms;
 	--default-transition-timing-function: var(--ease-quiet);
 }
@@ -289,6 +315,35 @@
 		transparent 8px 24px
 	);
 }
+/* Wide vertical Hemel/Paper stripes behind the arched hero portrait */
+@utility stripes-hero {
+	background-color: var(--color-paper);
+	background-image: repeating-linear-gradient(
+		90deg,
+		color-mix(in oklab, var(--color-hemel) 58%, var(--color-paper)) 0 26px,
+		transparent 26px 52px
+	);
+}
+/* Full Hemel on Ivoire: the photo wall backdrop */
+@utility stripes-hemel-wide {
+	background-color: var(--color-ivoire);
+	background-image: repeating-linear-gradient(90deg, var(--color-hemel) 0 30px, transparent 30px 60px);
+}
+/* Bordeaux/Hemel band: a thin section divider */
+@utility stripes-band {
+	background-color: var(--color-hemel);
+	background-image: repeating-linear-gradient(90deg, var(--color-bordeaux) 0 14px, transparent 14px 28px);
+}
+/* Tone-on-tone Bordeaux: arch panels and platform headers */
+@utility stripes-bordeaux-soft {
+	background-color: var(--color-bordeaux);
+	background-image: repeating-linear-gradient(
+		90deg,
+		color-mix(in oklab, var(--color-bordeaux) 82%, var(--color-paper)) 0 18px,
+		transparent 18px 36px
+	);
+}
+
 /* Ruled paper for lesson notes: faint Hemel lines */
 @utility ruled {
 	background-color: var(--color-paper);

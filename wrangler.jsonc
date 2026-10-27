@@ -20,6 +20,8 @@
 	"vars": {
 		"AWS_REGION": "eu-central-1",
 		"MEDIA_BUCKET_PUBLIC": "media-public",
-		"MEDIA_BUCKET_PRIVATE": "media-private"
+		"MEDIA_BUCKET_PRIVATE": "media-private",
+		// public_read bucket: browsers load images straight from Neon storage
+		"MEDIA_PUBLIC_BASE_URL": "https://br-lingering-haze-b969sqh7.storage.c-7.eu-central-1.aws.neon.tech/media-public"
 	}
 }

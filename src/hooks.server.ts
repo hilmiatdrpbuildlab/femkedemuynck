@@ -4,6 +4,7 @@ import { DATABASE_URL } from '$app/env/private';
 import { canEdit, publicUser, resolveSession } from '$lib/server/auth';
 import { publishDue } from '$lib/server/content';
 import { openDb } from '$lib/server/db';
+import { runContentMigrations } from '$lib/server/db/content-migrations';
 import { seedIfEmpty } from '$lib/server/db/seed';
 
 let lastPublishCheck = 0;
@@ -12,12 +13,13 @@ export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
 
 	// Static brand assets and the favicon don't need a database connection.
-	if (path.startsWith('/brand/') || path === '/favicon.svg') return resolve(event);
+	if (path.startsWith('/brand/') || path.startsWith('/images/') || path === '/favicon.svg') return resolve(event);
 
 	const { db, close } = await openDb(DATABASE_URL);
 	event.locals.db = db;
 	try {
 		await seedIfEmpty(db);
+		await runContentMigrations(db);
 		// Scheduled publishing (production: Cron Trigger). Checked at most once a minute per isolate.
 		if (Date.now() - lastPublishCheck > 60_000) {
 			lastPublishCheck = Date.now();
