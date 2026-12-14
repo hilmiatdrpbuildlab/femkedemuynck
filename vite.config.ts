@@ -21,9 +21,9 @@ export default defineConfig({
 					'default-src': ['self'],
 					'script-src': ['self'],
 					'style-src': ['self', 'unsafe-inline'],
-					// Femke's portfolio videos, posters and logos stay on her own CDN (assets.cdn.filesafe.space).
-					'img-src': ['self', 'data:', 'blob:', 'https://*.aws.neon.tech', 'https://assets.cdn.filesafe.space'],
-					'media-src': ['self', 'blob:', 'https://*.aws.neon.tech', 'https://assets.cdn.filesafe.space'],
+					// All images and videos (including the portfolio under creator/) load from Neon object storage.
+					'img-src': ['self', 'data:', 'blob:', 'https://*.aws.neon.tech'],
+					'media-src': ['self', 'blob:', 'https://*.aws.neon.tech'],
 					'font-src': ['self', 'data:'],
 					// Browsers upload straight to Neon object storage with presigned URLs.
 					'connect-src': ['self', 'https://*.aws.neon.tech'],

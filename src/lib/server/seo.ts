@@ -7,17 +7,17 @@ const person = {
 	'@type': 'Person',
 	'@id': `${config.siteUrl}/#femke`,
 	name: 'Femke De Muynck',
-	jobTitle: 'Coach & gids',
+	jobTitle: 'Content creator & UGC expert',
 	url: `${config.siteUrl}/over`,
 	worksFor: { '@id': `${config.siteUrl}/#org` }
 };
 const organization = {
 	'@type': 'Organization',
 	'@id': `${config.siteUrl}/#org`,
-	name: 'Femke De Muynck Coaching · Maison Bordeaux',
+	name: 'FDM Collective BV',
 	url: config.siteUrl,
 	logo: `${config.siteUrl}/brand/fdm-logo-primary-web.png`,
-	address: { '@type': 'PostalAddress', addressLocality: 'Gent', addressCountry: 'BE' }
+	address: { '@type': 'PostalAddress', addressLocality: 'Evergem', addressCountry: 'BE' }
 };
 
 export async function jsonLdFor(slug: string): Promise<Record<string, unknown> | undefined> {
@@ -28,7 +28,7 @@ export async function jsonLdFor(slug: string): Promise<Record<string, unknown> |
 			'@context': 'https://schema.org',
 			'@type': 'Course',
 			name: 'The Paid Creator Academy',
-			description: 'Een videocursus die je stap voor stap naar je eerste betaalde UGC-samenwerking begeleidt.',
+			description: 'De videocursus die je stap voor stap toont hoe je zo zichtbaar wordt dat merken jou zelf vinden, zodat je je eerste betaalde samenwerking binnenhaalt.',
 			inLanguage: 'nl-BE',
 			provider: { '@id': `${config.siteUrl}/#org` },
 			author: person,

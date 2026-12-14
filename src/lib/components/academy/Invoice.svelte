@@ -19,7 +19,7 @@
 			<header class="flex flex-wrap items-start justify-between gap-6 border-b border-line-soft pb-8">
 				<Logo variant="long" width={220} />
 				<p class="type-eyebrow text-right leading-6 text-espresso">
-					Maison Bordeaux<br />Gent · België<br />BE 0000.000.000 (demo)
+					FDM Collective BV<br />Karel Ledeganckstraat 33, 9940 Evergem<br />BE 1044.713.259
 				</p>
 			</header>
 
@@ -58,7 +58,7 @@
 				<p class="mt-4 text-small text-ink-soft">Btw verlegd: verlegging van heffing, art. 196 Richtlijn 2006/112/EG.</p>
 			{/if}
 			<footer class="mt-14 flex justify-between border-t border-line-soft pt-5">
-				<p class="type-eyebrow text-espresso/70">— Maison Bordeaux · Coaching · MMXXVI —</p>
+				<p class="type-eyebrow text-espresso/70">— FDM Collective BV · ugc@byfxm.com —</p>
 				<p class="type-eyebrow text-espresso/70">Betaald</p>
 			</footer>
 		</article>

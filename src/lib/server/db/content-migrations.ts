@@ -7,8 +7,10 @@ import { and, eq } from 'drizzle-orm';
 import type { Block } from '$lib/types';
 import { uuidv7 } from '../crypto';
 import type { DB } from './index';
+import { CDN, OLD_CDN } from './creator-data';
 import { auditLog, pageRevisions, pages, users } from './schema';
 import { creatorPages, homeCreatorBlocks, marquee } from './seed-creator';
+import { academyVoiceBlocks, COLOFON, homeVoiceTail, overVoiceBlocks, SEO } from './seed-voice';
 import { nowIso } from './store';
 
 interface Migration {
@@ -25,6 +27,17 @@ async function editPage(db: DB, authorId: string | null, slug: string, note: str
 	await db.update(pages).set({ blocks, draft, updatedAt: now }).where(eq(pages.id, p.id));
 	if (authorId) await db.insert(pageRevisions).values({ id: uuidv7(), pageId: p.id, title: p.title, blocks, authorId, note, createdAt: now });
 }
+
+async function setSeo(db: DB, slug: string, seo: { title: string; description: string }) {
+	const [p] = await db.select({ id: pages.id, seo: pages.seo }).from(pages).where(eq(pages.slug, slug)).limit(1);
+	if (p) await db.update(pages).set({ seo: { ...(p.seo as object), ...seo }, updatedAt: nowIso() }).where(eq(pages.id, p.id));
+}
+
+/** Text of a block prop, if the block exists. */
+const prop = (blocks: Block[], type: string, key: string) => {
+	const v = blocks.find((x) => x.type === type)?.props[key];
+	return typeof v === 'string' && v ? v : undefined;
+};
 
 const migrations: Migration[] = [
 	{
@@ -60,6 +73,54 @@ const migrations: Migration[] = [
 				return [...homeCreatorBlocks(), ...rest];
 			});
 			await editPage(db, authorId, 'academy', 'Logo’s in volle kleur', (blocks) => blocks.map((b) => (b.type === 'brand-strip' ? marquee() : b)));
+		}
+	},
+	{
+		// Portfolio media copied from her old CDN into our own bucket; rewrite the URLs in place
+		// (no new revision, and old revisions too, so rolling back keeps working).
+		key: '2026-10-self-host-media',
+		async run(db) {
+			const move = <T>(v: T): T => JSON.parse(JSON.stringify(v).split(OLD_CDN).join(CDN));
+			for (const p of await db.select().from(pages)) {
+				if (!JSON.stringify([p.blocks, p.draft, p.seo]).includes(OLD_CDN)) continue;
+				await db.update(pages).set({ blocks: move(p.blocks), draft: move(p.draft), seo: move(p.seo) }).where(eq(pages.id, p.id));
+			}
+			for (const r of await db.select({ id: pageRevisions.id, blocks: pageRevisions.blocks }).from(pageRevisions)) {
+				if (JSON.stringify(r.blocks).includes(OLD_CDN)) await db.update(pageRevisions).set({ blocks: move(r.blocks) }).where(eq(pageRevisions.id, r.id));
+			}
+		}
+	},
+	{
+		// Femke (7 Dec 2026): follow the voice and look of her new sales page,
+		// femkedemuynck.com/thepaidcreatoracademy. Replaces the placeholder "rustige gids" copy,
+		// fixes the facts (8 modules, Evergem, ugc@byfxm.com) and drops the invented testimonials.
+		key: '2026-12-sales-page-voice',
+		async run(db, authorId) {
+			const evergem = (blocks: Block[]) =>
+				blocks.map((x) =>
+					typeof x.props.sideLeft === 'string' && x.props.sideLeft.includes('Gent')
+						? { ...x, props: { ...x.props, sideLeft: x.props.sideLeft.replace('Creator & marketeer', 'Content creator & UGC expert').replace('Gent', 'Evergem') } }
+						: x
+				);
+			const top = new Set(['arch-hero', 'logo-marquee', 'feature-cards']);
+			await editPage(db, authorId, '', 'Femkes eigen stem, zoals op haar salespagina', (blocks) => {
+				// keep the hero, logo band and entry cards once each (older migrations could double them)
+				const seen = new Set<string>();
+				const kept = blocks.filter((x) => top.has(x.type) && !seen.has(x.type) && !!seen.add(x.type));
+				return [...evergem(kept), ...homeVoiceTail()];
+			});
+			await editPage(db, authorId, 'over', 'Femkes eigen verhaal', () => overVoiceBlocks());
+			await editPage(db, authorId, 'academy', 'Salespagina gevolgd: 8 modules, echte resultaten, garantie', (blocks) =>
+				academyVoiceBlocks({ heroPortrait: prop(blocks, 'course-hero', 'portraitMediaId'), authorPortrait: prop(blocks, 'author-note', 'portraitMediaId') })
+			);
+			await editPage(db, authorId, 'ugc', 'Evergem', evergem);
+			await editPage(db, authorId, 'mediakit', 'Evergem', evergem);
+			await editPage(db, authorId, 'colofon', 'Juiste bedrijfsgegevens', (blocks) =>
+				blocks.map((x) => (x.type === 'prose' ? { ...x, props: { ...x.props, body: COLOFON.join('\n\n') } } : x))
+			);
+			await setSeo(db, '', SEO.home);
+			await setSeo(db, 'over', SEO.over);
+			await setSeo(db, 'academy', SEO.academy);
 		}
 	}
 ];

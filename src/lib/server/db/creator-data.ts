@@ -1,8 +1,12 @@
 // Femke's portfolio data, taken from her own pages (byfxm.com/ugc and /socials, October 2026).
-// Videos, posters and logos stay on her CDN; the seed turns these rows into editable CMS blocks.
+// Videos, posters and logos were copied from her old CDN into our public bucket under creator/;
+// the seed turns these rows into editable CMS blocks.
 // Regenerate rather than hand-edit: once seeded, everything lives in the CMS.
 
-export const CDN = 'https://assets.cdn.filesafe.space/T1INIETVjBEPSQzSCIcf/media/';
+/** The previous host, kept so the content migration can rewrite already-seeded URLs. */
+export const OLD_CDN = 'https://assets.cdn.filesafe.space/T1INIETVjBEPSQzSCIcf/media/';
+/** Same value as MEDIA_PUBLIC_BASE_URL (public bucket, public_read) + creator/. */
+export const CDN = 'https://br-lingering-haze-b969sqh7.storage.c-7.eu-central-1.aws.neon.tech/media-public/creator/';
 export const cdn = (file: string) => (file ? CDN + file : '');
 
 /** [brand, views, caption, platform, link, video, poster] */

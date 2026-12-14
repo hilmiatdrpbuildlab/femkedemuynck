@@ -26,14 +26,14 @@ function layout(opts: { eyebrow: string; title: string; body: string; button?: {
 	return `<!doctype html><html lang="nl"><body style="margin:0;background:${C.paper};color:${C.espresso}">
 <div style="max-width:560px;margin:0 auto;padding:40px 28px;font-family:${sans};font-size:15px;line-height:1.65">
 	<p style="text-align:center;font-family:${serif};font-style:italic;font-size:26px;color:${C.bordeaux};margin:0">Femke De Muynck</p>
-	<p style="text-align:center;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:${C.bordeaux};margin:6px 0 32px">— Maison Bordeaux —</p>
+	<p style="text-align:center;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:${C.bordeaux};margin:6px 0 32px">— Content creator &amp; UGC expert —</p>
 	<div style="border-top:1px solid ${C.bordeaux};padding-top:28px">
 		<p style="font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:${C.bordeaux};margin:0 0 12px">${escapeHtml(opts.eyebrow)}</p>
 		<h1 style="font-family:${serif};font-style:italic;font-weight:300;font-size:34px;line-height:1.05;color:${C.bordeaux};margin:0 0 20px">${escapeHtml(opts.title)}</h1>
 		${opts.body}
 		${button}
 	</div>
-	<p style="margin-top:40px;border-top:1px solid ${C.ivoire};padding-top:16px;font-size:11px;color:${C.espresso};opacity:.7">${opts.footnote ?? 'Femke De Muynck Coaching · Maison Bordeaux · Gent, België'}</p>
+	<p style="margin-top:40px;border-top:1px solid ${C.ivoire};padding-top:16px;font-size:11px;color:${C.espresso};opacity:.7">${opts.footnote ?? 'FDM Collective BV · Evergem, België · ugc@byfxm.com'}</p>
 </div></body></html>`;
 }
 

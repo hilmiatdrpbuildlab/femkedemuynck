@@ -10,10 +10,10 @@
 
 	const values = $derived(form && 'values' in form ? form.values : undefined);
 	const errors = $derived<Record<string, string>>(form && 'errors' in form ? (form.errors as Record<string, string>) : {});
-	const topics = ['Academy', 'Coaching', 'Samenwerking', 'Iets anders'].map((t) => ({ value: t, label: t }));
+	const topics = ['Academy', 'Samenwerking', 'Iets anders'].map((t) => ({ value: t, label: t }));
 </script>
 
-<Seo title="Contact · Femke De Muynck" description="Plan een gesprek of stel je vraag. Ik lees elk bericht zelf." />
+<Seo title="Contact · Femke De Muynck" description="Een vraag over de academy of een samenwerking met je merk? Ik lees elk bericht zelf." />
 
 <Section density="sm" class="pt-20 sm:pt-28" animate={false}>
 	<Container>
@@ -21,19 +21,19 @@
 			<div class="lg:col-span-5">
 				<SectionHeader
 					mark="§ Contact"
-					eyebrow="Plan een gesprek"
-					title="Laten we *rustig* kennismaken."
-					epigraph="Een vraag over de academy, coaching of een samenwerking? Ik lees elk bericht zelf en antwoord binnen drie werkdagen."
+					eyebrow="Contact"
+					title="Laten we *praten*."
+					epigraph="Een vraag over de academy of een samenwerking met je merk? Stuur me gerust een bericht, ik lees alles zelf."
 					as="h1"
 				/>
 				<dl class="mt-10 space-y-5 text-ui">
 					<div>
 						<dt class="type-eyebrow text-bordeaux">E-mail</dt>
-						<dd class="mt-1"><a class="link-quiet" href="mailto:femke@maisonbordeaux.be">femke@maisonbordeaux.be</a></dd>
+						<dd class="mt-1"><a class="link-quiet" href="mailto:ugc@byfxm.com">ugc@byfxm.com</a></dd>
 					</div>
 					<div>
-						<dt class="type-eyebrow text-bordeaux">Studio</dt>
-						<dd class="mt-1">Gent · België · op afspraak</dd>
+						<dt class="type-eyebrow text-bordeaux">Instagram</dt>
+						<dd class="mt-1"><a class="link-quiet" href="https://www.instagram.com/byfxm/">@byfxm</a></dd>
 					</div>
 				</dl>
 				<StripedFrame src="/images/fdm-studio-flatlay.jpg" alt="Laptop, leesbril en koptelefoon op een travertin tafel: de werkplek van Femke." ratio="4/5" class="mt-12 hidden w-full max-w-xs lg:block" />
@@ -44,7 +44,7 @@
 					<div class="border-t border-bordeaux pt-8" role="status">
 						<p class="type-eyebrow text-bordeaux">— Verstuurd —</p>
 						<h2 class="type-h2 mt-4">Dank je{form.name ? `, ${form.name}` : ''}.</h2>
-						<p class="type-epigraph mt-4 text-ink">Je bericht is goed aangekomen. Je hoort van mij binnen drie werkdagen.</p>
+						<p class="type-epigraph mt-4 text-ink">Je bericht is goed aangekomen. Je hoort snel van mij.</p>
 					</div>
 				{:else}
 					<form

@@ -2,6 +2,7 @@
 import type { Block } from '$lib/types';
 import { uuidv7 } from '../crypto';
 import { homeCreatorBlocks, marquee } from './seed-creator';
+import { academyVoiceBlocks, COLOFON, homeVoiceTail, overVoiceBlocks, SEO } from './seed-voice';
 
 const b = (type: string, props: Record<string, unknown>): Block => ({ id: uuidv7(), type, props });
 
@@ -14,6 +15,16 @@ export interface SeedPage {
 }
 
 export function seedPages(): SeedPage[] {
+	return basePages().map((p) => {
+		if (p.slug === '') return { ...p, seo: SEO.home, blocks: [...homeCreatorBlocks(), ...homeVoiceTail()] };
+		if (p.slug === 'over') return { ...p, seo: SEO.over, blocks: overVoiceBlocks() };
+		if (p.slug === 'academy') return { ...p, seo: SEO.academy, blocks: academyVoiceBlocks() };
+		if (p.slug === 'colofon') return legal('colofon', 'Colofon', COLOFON);
+		return p;
+	});
+}
+
+function basePages(): SeedPage[] {
 	return [
 		/* ------------------------------------------------ Home */
 		{
