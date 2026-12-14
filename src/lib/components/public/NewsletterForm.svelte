@@ -16,7 +16,7 @@
 </script>
 
 {#if phase === 'done'}
-	<p class={cn('font-display text-xl italic', tone === 'inverse' ? 'text-ivoire' : 'text-bordeaux', klass)} role="status">{message}</p>
+	<p class={cn('font-display text-xl italic', tone === 'inverse' ? 'text-paper' : 'text-bordeaux', klass)} role="status">{message}</p>
 {:else}
 	<form
 		method="POST"

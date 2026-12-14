@@ -1,4 +1,4 @@
-<!-- Quote: large italic, Dutch quotation marks („…”). Ivoire on Bordeaux, or Bordeaux on Ivoire. -->
+<!-- Quote after her "Veel te ambitieus..." band: Bordeaux, centered, large Cormorant italic, Rose eyebrow and script accent. -->
 <script lang="ts">
 	import { Container, Section } from '$lib/components/ui';
 	import type { Surface } from '$lib/components/ui/section/Section.svelte';
@@ -11,24 +11,17 @@
 	const inverse = $derived(surface === 'bordeaux');
 </script>
 
-<Section {surface} density="sm">
+<Section {surface} density="none" class="py-[clamp(84px,11vw,150px)]">
 	<Container>
-		<figure class="mx-auto max-w-4xl">
-			<blockquote
-				class={cn(
-					'font-display text-[clamp(1.875rem,1.4rem+2vw,3rem)] leading-[1.18] font-light italic',
-					inverse ? 'text-ivoire' : 'text-bordeaux'
-				)}
-			>
-				<span class="-ml-[0.4em]">„</span>{@html inline(str(props.quote), { heading: true })}”
+		<figure class="mx-auto max-w-[1040px] text-center">
+			{#if str(props.label)}
+				<p class={cn('type-eyebrow mb-[30px] block', inverse ? 'text-rose' : 'text-bordeaux')}>{str(props.label)}</p>
+			{/if}
+			<blockquote class={cn('font-display text-[clamp(32px,4.8vw,66px)] leading-[1.14] italic', inverse ? 'text-paper' : 'text-bordeaux')}>
+				{@html inline(str(props.quote), { heading: true })}
 			</blockquote>
-			{#if str(props.attribution) || str(props.label)}
-				<figcaption class={cn('mt-10 flex items-center justify-between gap-6 border-t pt-5', inverse ? 'border-ivoire/40' : 'border-line')}>
-					<span class={cn('type-eyebrow', inverse ? 'text-ivoire/80' : 'text-bordeaux')}>{str(props.label)}</span>
-					{#if str(props.attribution)}
-						<span class={cn('font-display text-2xl italic', inverse ? 'text-ivoire' : 'text-bordeaux')}>— {str(props.attribution)}</span>
-					{/if}
-				</figcaption>
+			{#if str(props.attribution)}
+				<figcaption class={cn('mt-8 font-script text-[44px] leading-none', inverse ? 'text-rose' : 'text-bordeaux')}>{str(props.attribution)}</figcaption>
 			{/if}
 		</figure>
 	</Container>

@@ -12,7 +12,7 @@
 	let { props, id }: BlockProps = $props();
 	const platforms = $derived(list<Platform>(props.platforms).filter((p) => p.name));
 	let active = $state(0);
-	const tileTones = ['bg-bordeaux text-paper', 'bg-hemel text-espresso', 'bg-ivoire text-espresso'];
+	const tileTones = ['bg-bordeaux text-paper', 'bg-sky text-espresso', 'bg-ivoire text-espresso'];
 	const barTones = ['bg-bordeaux', 'bg-hemel'];
 
 	function onkey(e: KeyboardEvent) {

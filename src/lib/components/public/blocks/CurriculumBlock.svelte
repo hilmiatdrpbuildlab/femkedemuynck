@@ -1,55 +1,54 @@
 <!--
-	CurriculumList: accordion rows, numeral I–VII, italic module title, "5 lessen" eyebrow on the right.
-	Expanded lessons in DM Sans with hairlines. Module I open by default. Reads live course data.
+	Curriculum after her "Wat erin zit": a centered head-block and the modules as sticky stacked cards (radius 32):
+	a huge Hemel italic numeral, the lesson count in caps, the italic title, the module promise in serif and the
+	lessons in two ✦ columns over a hairline. Cards alternate Paper / Cream. Reads live course data.
 -->
 <script lang="ts">
-	import { Accordion, Container, Section } from '$lib/components/ui';
+	import { Container, Section } from '$lib/components/ui';
 	import { SectionHeader } from '$lib/components/editorial';
-	import { plural, roman } from '$lib/utils';
+	import { cn, pad, plural } from '$lib/utils';
 	import { str, type BlockProps } from './types';
 
 	let { props, ctx }: BlockProps = $props();
-	const items = $derived(ctx.curriculum.map((m, i) => ({ id: `m${m.position}`, open: i === 0, ...m })));
 	const totalMinutes = $derived(ctx.curriculum.reduce((n, m) => n + m.lessons.reduce((s, l) => s + l.minutes, 0), 0));
 </script>
 
 <Section surface="paper" id="curriculum">
 	<Container>
-		<div class="grid gap-12 lg:grid-cols-12">
-			<div class="lg:col-span-4">
-				<SectionHeader mark={str(props.mark)} title={str(props.title)} epigraph={str(props.epigraph)} rule={false} class="lg:sticky lg:top-28" />
-				<p class="type-eyebrow mt-8 text-ink-soft">
-					{ctx.curriculum.length} modules · {ctx.lessonCount} video’s · ± {Math.round(totalMinutes / 60)} uur
-				</p>
-			</div>
-			<div class="lg:col-span-8">
-				<Accordion {items}>
-					{#snippet summary(item)}
-						{@const m = item as (typeof items)[number]}
-						<div class="flex items-baseline gap-5 sm:gap-8">
-							<span class="w-12 shrink-0 font-display text-3xl text-bordeaux italic sm:w-16 sm:text-4xl">{roman(m.position)}</span>
-							<span class="flex-1 font-display text-[1.625rem] leading-tight text-bordeaux italic sm:text-[1.875rem]">{m.title}</span>
-							<span class="type-eyebrow hidden shrink-0 text-ink-soft sm:inline">{plural(m.lessons.length, 'les', 'lessen')}</span>
-						</div>
-					{/snippet}
-					{#snippet content(item)}
-						{@const m = item as (typeof items)[number]}
-						<div class="sm:pl-24">
-							<p class="max-w-prose text-ink">{m.summary}</p>
-							<ol class="mt-5 border-t border-line-soft">
-								{#each m.lessons as lesson, li (li)}
-									<li class="flex items-baseline gap-4 border-b border-line-soft py-3 text-ui">
-										<span class="tabular w-6 text-ink-soft">{li + 1}.</span>
-										<span class="flex-1">{lesson.title}</span>
-										{#if lesson.isPreview}<span class="type-eyebrow bg-ivoire px-2 py-0.5 text-bordeaux">Gratis voorproef</span>{/if}
-										<span class="tabular text-ink-soft">{lesson.minutes} min</span>
-									</li>
-								{/each}
-							</ol>
-						</div>
-					{/snippet}
-				</Accordion>
-			</div>
+		<SectionHeader eyebrow={str(props.mark)} title={str(props.title)} epigraph={str(props.epigraph)} align="center" />
+		<div class="mt-6 flex flex-wrap justify-center gap-2.5">
+			{#each [`${ctx.curriculum.length} modules`, `${ctx.lessonCount} video’s`, `± ${Math.round(totalMinutes / 60)} uur`] as fact (fact)}
+				<span class="rounded-full bg-ivoire px-[18px] py-2.5 text-[11px] font-medium tracking-[0.18em] text-bordeaux uppercase">{fact}</span>
+			{/each}
 		</div>
+
+		<ol class="mt-[clamp(36px,4.5vw,52px)] flex flex-col gap-[22px]">
+			{#each ctx.curriculum as m, i (m.position)}
+				<li
+					class={cn(
+						'grid gap-[clamp(22px,4vw,56px)] rounded-xl border border-line-soft p-[clamp(24px,3.4vw,44px)] shadow-[0_-18px_40px_-30px_rgb(31_22_18/0.35)] md:sticky md:grid-cols-[.85fr_1.15fr]',
+						i % 2 ? 'bg-cream' : 'bg-paper'
+					)}
+					style="top: calc(88px + {i} * 12px)"
+				>
+					<div class="flex min-w-0 flex-col gap-2.5">
+						<span class="font-display text-[clamp(64px,7vw,104px)] leading-[0.85] font-light text-hemel italic" aria-hidden="true">{pad(m.position)}</span>
+						<p class="text-[11px] tracking-[0.22em] text-bordeaux uppercase">Module {m.position} · {plural(m.lessons.length, 'les', 'lessen')}</p>
+						<h3 class="font-display text-[clamp(30px,3.2vw,44px)] leading-[1.02] text-bordeaux italic">{m.title}</h3>
+					</div>
+					<div class="flex min-w-0 flex-col justify-center gap-3.5">
+						{#if m.summary}<p class="font-display text-[clamp(20px,1.8vw,23px)] leading-[1.32] text-espresso">{m.summary}</p>{/if}
+						<ul class="list-sparkle grid gap-x-[22px] gap-y-2 border-t border-line-soft pt-3.5 sm:grid-cols-2">
+							{#each m.lessons as lesson, li (li)}
+								<li class="text-sm leading-[1.45] text-ink-soft">
+									{lesson.title}
+									{#if lesson.isPreview}<span class="ml-1 rounded-full bg-rose px-2 py-0.5 text-[9px] font-semibold tracking-[0.2em] text-bordeaux uppercase">Gratis</span>{/if}
+								</li>
+							{/each}
+						</ul>
+					</div>
+				</li>
+			{/each}
+		</ol>
 	</Container>
 </Section>

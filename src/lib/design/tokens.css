@@ -7,8 +7,10 @@
  * 1. Paper, never white. #FFF and #000 don't exist in this codebase.
  * 2. Italic is the voice. Every headline is Cormorant Garamond italic.
  * 3. Lines and soft shapes. 1px Bordeaux hairlines, pills and rounded colour cards
- *    (Femke's 2026 direction, see byfxm.com/ugc), never drop-shadowed boxes.
- * 4. Slow interactions. One property, ~400ms. Nothing bounces.
+ *    (Femke's 2026 direction, see byfxm.com/ugc and, since Dec 2026, her sales page
+ *    femkedemuynck.com/thepaidcreatoracademy), never drop-shadowed boxes.
+ * 4. Slow interactions, ~400ms on her ease. Buttons lift 2px on hover (as on her sales page);
+ *    nothing else moves. Source CSS of that page: docs/reference/pca-sales-page.css
  */
 
 @theme {
@@ -19,21 +21,27 @@
 
 	/* ---- brand (raw) ---- */
 	--color-bordeaux: #6e1e2a;
-	--color-bordeaux-deep: #4c0f1a; /* hover / pressed only */
+	--color-bordeaux-deep: #561620; /* hover / pressed only */
 	--color-hemel: #94b1c8;
 	--color-ivoire: #ede6ce;
 	--color-espresso: #1f1612;
 	--color-paper: #fbf7eb;
+	/* added from her sales page (Dec 2026) */
+	--color-sky: #c2d6e6; /* soft blue: stripes, marker band behind accent words */
+	--color-rose: #f4c3cb; /* check marks, accents on Bordeaux */
+	--color-cream: #fffdf6; /* lightest surface, cards on Paper */
+	--color-sage: #b5cba3; /* "ja, als..." lists */
+	--color-hemel-deep: #5d7c95; /* readable Hemel for accent words on light surfaces */
 	--color-transparent: transparent;
 	--color-current: currentColor;
 
 	/* ---- semantic ---- */
 	--color-canvas: var(--color-paper);
 	--color-ink: var(--color-espresso);
-	--color-ink-soft: color-mix(in oklab, var(--color-espresso) 72%, var(--color-paper));
+	--color-ink-soft: #6b5a52; /* her body-copy brown */
 	--color-voice: var(--color-bordeaux);
 	--color-line: var(--color-bordeaux);
-	--color-line-soft: color-mix(in oklab, var(--color-bordeaux) 22%, var(--color-paper));
+	--color-line-soft: rgb(110 30 42 / 0.2); /* her --line */
 	--color-surface-rest: var(--color-hemel);
 	--color-surface-warm: var(--color-ivoire);
 	--color-wash: color-mix(in oklab, var(--color-bordeaux) 6%, var(--color-paper));
@@ -46,19 +54,21 @@
 	--font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
 	/* fluid editorial scale: mobile -> desktop (brand kit values at desktop) */
-	--text-h1: clamp(2.75rem, 1.9rem + 3.6vw, 4.25rem); /* 44 -> 68px */
-	--text-h1--line-height: 0.94;
+	--text-h1: clamp(2.625rem, 1.9rem + 3vw, 4.25rem); /* 42 -> 68px */
+	--text-h1--line-height: 0.96;
 	--text-h1--letter-spacing: -0.012em;
-	--text-h1--font-weight: 300;
-	--text-h2: clamp(2rem, 1.6rem + 1.8vw, 2.75rem); /* 32 -> 44px */
-	--text-h2--line-height: 1.05;
+	--text-h1--font-weight: 400;
+	--text-h2: clamp(2.5rem, 1.2rem + 4.2vw, 4.5rem); /* 40 -> 72px, her .h2 */
+	--text-h2--line-height: 1.02;
+	--text-display: clamp(2.5rem, 1rem + 5.6vw, 5.375rem); /* 40 -> 86px statements */
+	--text-display--line-height: 1.02;
 	--text-h2--font-weight: 400;
-	--text-h3: clamp(1.5rem, 1.35rem + 0.6vw, 1.75rem); /* 24 -> 28px */
+	--text-h3: clamp(1.75rem, 1.4rem + 1.2vw, 2.375rem); /* 28 -> 38px */
 	--text-h3--line-height: 1.14;
 	--text-h3--font-weight: 500;
 	--text-epigraph: 1.375rem; /* 22px */
 	--text-epigraph--line-height: 1.4;
-	--text-lede: 1.125rem; /* 18px reading intro */
+	--text-lede: 1.09375rem; /* 17.5px, her intro size */
 	--text-lede--line-height: 1.65;
 	--text-body: 1rem; /* 16px web body */
 	--text-body--line-height: 1.65;
@@ -77,19 +87,20 @@
 
 	/* ---- space & measure ---- */
 	--spacing: 0.25rem; /* keep the 4px grid */
-	--spacing-section: clamp(6rem, 4rem + 8vw, 11rem); /* py-section */
-	--spacing-section-sm: clamp(4rem, 3rem + 4vw, 6rem);
-	--spacing-gutter: clamp(1.25rem, 0.75rem + 2.5vw, 3rem);
+	--spacing-section: clamp(3.25rem, 2rem + 5vw, 5.5rem); /* 52 -> 88px, her --sec */
+	--spacing-section-sm: clamp(2.5rem, 1.75rem + 3vw, 4rem);
+	--spacing-gutter: clamp(1.25rem, 0.75rem + 2vw, 2.5rem);
 	--container-prose: 36rem; /* ~66 characters */
-	--container-page: 76rem;
+	--container-page: 75rem; /* her --wrap 1200px */
 	--container-wide: 88rem;
 
 	/* ---- shape, depth, motion ---- */
 	--radius-none: 0;
 	--radius-xs: 2px; /* CMS chrome */
 	--radius-sm: 10px; /* fields, small tiles */
-	--radius-md: 20px; /* colour cards, stats bar */
-	--radius-lg: 28px; /* phone frames, large panels */
+	--radius-md: 24px; /* colour cards, stats bar (24px, as on her sales page) */
+	--radius-lg: 30px; /* fit cards, photos, large panels */
+	--radius-xl: 32px; /* hero card, module cards */
 	--radius-arch: 999px 999px 0 0; /* arched portraits */
 	--radius-full: 9999px; /* pills, stamps, avatars */
 	--shadow-paper:
@@ -97,7 +108,7 @@
 		0 24px 48px -28px color-mix(in oklab, var(--color-espresso) 28%, transparent);
 	/* lifted paper: polaroids, phone frames */
 	--shadow-lift: 0 18px 40px -22px color-mix(in oklab, var(--color-espresso) 45%, transparent);
-	--ease-quiet: cubic-bezier(0.22, 0.61, 0.36, 1);
+	--ease-quiet: cubic-bezier(0.2, 0.7, 0.1, 1); /* her --ease */
 	--animate-marquee: marquee 55s linear infinite;
 	--animate-twinkle: twinkle 3s ease-in-out infinite;
 
@@ -155,8 +166,8 @@
 		color: var(--color-bordeaux);
 	}
 	:focus-visible {
-		outline: 1px solid var(--color-bordeaux);
-		outline-offset: 4px;
+		outline: 2px solid var(--color-hemel);
+		outline-offset: 3px;
 	}
 	/* Hairline frames, oldstyle figures: premium through precision */
 	hr {
@@ -167,9 +178,38 @@
 	[hidden] {
 		display: none !important;
 	}
-	/* "Een leven met *tempo*.": one roman word inside an italic headline */
+	/* "Je verdient er *niks* mee.": the accent word in a headline, as on her sales page:
+	   Allura script in Hemel, a size up and dropped onto the baseline; Rose on Bordeaux. */
 	.accent-roman {
+		font-family: var(--font-script);
 		font-style: normal;
+		font-weight: 400;
+		font-size: 1.3em;
+		line-height: 0.8;
+		letter-spacing: 0;
+		color: var(--color-hemel);
+		display: inline-block;
+		transform: translateY(0.1em);
+		margin-inline: 0.04em;
+	}
+	/* Her marker: Bordeaux italic on a soft Sky band (pain points, body emphasis) */
+	mark {
+		font-style: italic;
+		color: var(--color-bordeaux);
+		background-color: transparent;
+		background-image: linear-gradient(transparent 55%, var(--color-sky) 55%, var(--color-sky) 92%, transparent 92%);
+		box-decoration-break: clone;
+		-webkit-box-decoration-break: clone;
+		padding-inline: 0.1em;
+	}
+	[data-surface='bordeaux'] .accent-roman,
+	.bg-bordeaux .accent-roman {
+		color: var(--color-rose);
+	}
+	[data-surface='bordeaux'] mark,
+	.bg-bordeaux mark {
+		color: var(--color-rose);
+		background-image: none;
 	}
 	em {
 		font-style: italic;
@@ -190,7 +230,7 @@
 	font-style: italic;
 	font-size: var(--text-h1);
 	line-height: var(--text-h1--line-height);
-	font-weight: 300;
+	font-weight: 400;
 	letter-spacing: -0.012em;
 	color: var(--color-voice);
 }
@@ -318,11 +358,7 @@
 /* Wide vertical Hemel/Paper stripes behind the arched hero portrait */
 @utility stripes-hero {
 	background-color: var(--color-paper);
-	background-image: repeating-linear-gradient(
-		90deg,
-		color-mix(in oklab, var(--color-hemel) 58%, var(--color-paper)) 0 26px,
-		transparent 26px 52px
-	);
+	background-image: repeating-linear-gradient(90deg, var(--color-sky) 0 34px, transparent 34px 68px);
 }
 /* Full Hemel on Ivoire: the photo wall backdrop */
 @utility stripes-hemel-wide {
@@ -356,16 +392,93 @@
 	line-height: 28px;
 }
 
-/* Sections fade in once (600ms, 12px rise); never with reduced motion.
+/* Sections fade in once (1s, 30px rise, as on her sales page); never with reduced motion.
    The motion action adds .reveal-pending only to sections below the fold, so nothing is hidden without JS. */
 @utility reveal {
 	@media (prefers-reduced-motion: no-preference) {
 		transition:
-			opacity 600ms var(--ease-quiet),
-			transform 600ms var(--ease-quiet);
+			opacity 1s var(--ease-quiet),
+			transform 1s var(--ease-quiet);
+		transition-delay: var(--d, 0s);
 		&.reveal-pending {
 			opacity: 0;
-			transform: translateY(12px);
+			transform: translateY(30px);
 		}
 	}
+}
+
+/* ---- from her sales page (docs/reference/pca-sales-page.css) ---- */
+
+/* The script accent inside a headline: "Je verdient er <script>niks</script> mee." Allura in Hemel, rose on Bordeaux. */
+@utility script-accent {
+	font-family: var(--font-script);
+	font-style: normal;
+	font-weight: 400;
+	font-size: 1.3em;
+	line-height: 0.8;
+	letter-spacing: 0;
+	color: var(--color-hemel);
+	display: inline-block;
+	transform: translateY(0.1em);
+	margin-inline: 0.04em;
+	[data-surface='bordeaux'] &,
+	.bg-bordeaux & {
+		color: var(--color-rose);
+	}
+}
+/* Her --stripes: Sky/Paper 34px bands (menu foot, results backdrop) */
+@utility stripes-sky {
+	background-color: var(--color-paper);
+	background-image: repeating-linear-gradient(90deg, var(--color-sky) 0 34px, var(--color-paper) 34px 68px);
+}
+/* Her .results backdrop: one wide Sky band per 80px */
+@utility stripes-results {
+	background-color: var(--color-paper);
+	background-image: linear-gradient(90deg, transparent 25%, #d3e2ed 25% 75%, transparent 75%);
+	background-size: 80px 100%;
+	background-position: center top;
+	@media (max-width: 700px) {
+		background-size: 36px 100%;
+	}
+}
+/* Display headline: her big statements ("Wat erin zit", gallery statement) */
+@utility type-display {
+	font-family: var(--font-display);
+	font-style: italic;
+	font-size: var(--text-display);
+	line-height: 1.02;
+	font-weight: 400;
+	color: var(--color-voice);
+}
+/* Her ✦ list bullet */
+@utility list-sparkle {
+	list-style: none;
+	padding: 0;
+	& > li {
+		position: relative;
+		padding-left: 18px;
+	}
+	& > li::before {
+		content: '✦';
+		position: absolute;
+		left: 0;
+		top: 0.15em;
+		font-size: 9px;
+		color: var(--color-hemel);
+	}
+}
+/* Her small caps pill ("Beste keuze", "Nieuw", hero pill) */
+@utility pill {
+	display: inline-flex;
+	align-items: center;
+	border-radius: 999px;
+	padding: 8px 14px;
+	font-family: var(--font-sans);
+	font-size: 10px;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	font-weight: 500;
+	white-space: nowrap;
+	background: var(--color-bordeaux);
+	color: var(--color-paper);
 }

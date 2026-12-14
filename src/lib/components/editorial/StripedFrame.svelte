@@ -1,6 +1,6 @@
 <!--
-	StripedFrame: portrait in a Hemel-striped frame (brand §09 website hero).
-	Without an image it shows the brand-book placeholder: diagonal Hemel stripes + "PORTRAIT · 4:5".
+	StripedFrame: a portrait as on her sales page: the photo in a soft 30px-rounded frame, no border, no offset.
+	Without an image it shows a placeholder in her Sky/Paper stripes + "PORTRET · 4:5".
 -->
 <script lang="ts">
 	import { cn } from '$lib/utils';
@@ -16,11 +16,10 @@
 
 <figure class={cn('relative', klass)} style="aspect-ratio:{ratio}">
 	{#if src}
-		<div class="stripes-hemel absolute inset-0 translate-x-3 translate-y-3" aria-hidden="true"></div>
-		<img {src} {alt} class="relative size-full border border-line object-cover" loading="eager" />
+		<img {src} {alt} class="relative size-full rounded-lg object-cover object-[50%_38%]" loading="eager" />
 	{:else}
-		<div class="stripes-hemel-diagonal relative flex size-full items-end justify-center border border-line-soft pb-6">
-			<span class="type-eyebrow bg-ivoire px-2.5 py-1 text-bordeaux">{label}</span>
+		<div class="stripes-sky relative flex size-full items-end justify-center overflow-hidden rounded-lg pb-6">
+			<span class="type-eyebrow rounded-full bg-paper px-3.5 py-1.5 text-bordeaux">{label}</span>
 		</div>
 	{/if}
 </figure>

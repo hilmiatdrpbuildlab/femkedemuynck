@@ -14,7 +14,7 @@
 
 <Section {surface}>
 	<Container>
-		<div class="flex flex-col gap-6 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+		<div class="flex flex-col gap-6 border-b border-line-soft pb-6 sm:flex-row sm:items-end sm:justify-between">
 			<div>
 				{#if str(props.eyebrow)}<p class="type-eyebrow text-bordeaux">{str(props.eyebrow)}</p>{/if}
 				{#if str(props.title)}<Heading text={str(props.title)} class="mt-4 max-w-[20ch]" />{/if}

@@ -12,15 +12,15 @@
 	let { props, id }: BlockProps = $props();
 	const items = $derived(list<Pillar>(props.items));
 	let open = $state<number | null>(0);
-	const tones = ['bg-ivoire', 'bg-hemel', 'bg-paper', 'bg-ivoire'];
+	const tones = ['bg-ivoire', 'bg-sky', 'bg-paper', 'bg-ivoire'];
 </script>
 
-<section class="py-section-sm">
+<section class="py-section">
 	<Container>
 		<CreatorHeading badge={str(props.badge)} title={str(props.title)} intro={str(props.intro)} />
 		<ul class="mt-10 space-y-3">
 			{#each items as p, i (i)}
-				<li class={cn('overflow-hidden rounded-md border border-bordeaux', tones[i % 4])}>
+				<li class={cn('overflow-hidden rounded-[26px] border border-line-soft', tones[i % 4])}>
 					<h3 class="m-0">
 						<button
 							type="button"
@@ -30,12 +30,12 @@
 							class="flex w-full cursor-pointer items-center gap-5 px-5 py-5 text-left sm:px-7"
 							onclick={() => (open = open === i ? null : i)}
 						>
-							<span class="text-[0.6875rem] tracking-[0.2em] text-bordeaux">0{i + 1}</span>
+							<span class="font-display text-[28px] leading-none text-hemel italic">0{i + 1}</span>
 							<span class="flex-1 font-display text-[clamp(1.6rem,1.3rem+1vw,2.25rem)] leading-tight text-bordeaux italic">{p.title}</span>
-							<span aria-hidden="true" class={cn('font-display text-3xl text-bordeaux transition-transform duration-400', open === i && 'rotate-45')}>+</span>
+							<span aria-hidden="true" class={cn('grid size-9 shrink-0 place-items-center rounded-full border border-bordeaux text-lg leading-none text-bordeaux transition-transform duration-[350ms] ease-quiet', open === i && 'rotate-[135deg]')}>+</span>
 						</button>
 					</h3>
-					<div id="{id}-p-{i}" role="region" aria-labelledby="{id}-h-{i}" hidden={open !== i} class="border-t border-bordeaux/30 px-5 pt-5 pb-7 sm:px-7">
+					<div id="{id}-p-{i}" role="region" aria-labelledby="{id}-h-{i}" hidden={open !== i} class="border-t border-line-soft px-5 pt-5 pb-7 sm:px-7">
 						<div class="grid gap-8 md:grid-cols-2">
 							<div>
 								<p class="text-[0.9375rem] leading-[1.75]">{p.body}</p>

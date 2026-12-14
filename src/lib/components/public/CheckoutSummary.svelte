@@ -17,7 +17,7 @@
 <div class="bg-ivoire p-6 sm:p-8">
 	<p class="type-eyebrow text-bordeaux">Je bestelling</p>
 	<p class="mt-3 font-display text-2xl text-bordeaux italic">{productTitle}</p>
-	<p class="text-ui text-espresso">7 modules · 35 video’s · levenslange toegang</p>
+	<p class="text-ui text-espresso">8 modules · levenslange toegang · besloten Telegram-groep</p>
 
 	<dl class="tabular mt-6 border-t border-bordeaux/30 text-ui">
 		<div class="flex justify-between gap-4 border-b border-bordeaux/30 py-3">

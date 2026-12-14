@@ -1,10 +1,11 @@
 <!--
 	StickyBuyBar: mobile only, appears once the offer has scrolled away.
-	Paper bar with a top hairline, price + secondary button. Never a countdown, never "3 spots left".
+	Her .mbar: Paper bar with a top hairline, italic price + small primary button. Never a countdown, never "3 spots left".
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui';
+	import { ACADEMY_CHECKOUT_URL } from '$lib/academy';
 	import type { PlanOption } from '$lib/blocks/context';
 
 	let { plans }: { plans: PlanOption[] } = $props();
@@ -24,19 +25,17 @@
 </script>
 
 <div
-	class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-gutter py-3 transition-[translate,opacity] duration-400 ease-quiet lg:hidden"
-	class:translate-y-full={!visible}
+	class="fixed inset-x-0 bottom-0 z-30 border-t border-line-soft bg-paper px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] transition-[translate,opacity] duration-[450ms] ease-quiet md:hidden"
+	class:translate-y-[110%]={!visible}
 	class:opacity-0={!visible}
 	aria-hidden={!visible}
 	inert={!visible}
 >
-	<div class="flex items-center justify-between gap-4">
+	<div class="flex items-center justify-between gap-3">
 		<div>
-			<p class="type-eyebrow text-bordeaux">The Paid Creator Academy</p>
-			<p class="font-display text-xl text-bordeaux italic">
-				{cheapest.amount}<span class="ml-2 font-sans text-caption text-ink-soft not-italic">of in termijnen · excl. btw</span>
-			</p>
+			<p class="font-display text-[21px] leading-none font-medium text-bordeaux italic tabular">{cheapest.amount}</p>
+			<p class="mt-1 font-sans text-[10px] tracking-[0.18em] text-ink-soft uppercase">Of in termijnen · excl. btw</p>
 		</div>
-		<Button href="/checkout?plan={cheapest.id}" variant="secondary" size="sm">Schrijf je in</Button>
+		<Button href={ACADEMY_CHECKOUT_URL} size="sm" class="px-5 py-3.5">Ik doe mee</Button>
 	</div>
 </div>

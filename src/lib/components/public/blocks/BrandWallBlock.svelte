@@ -17,7 +17,7 @@
 	const brands = $derived(list<{ name: string; niche: string; logo: string }>(props.brands).map((b) => ({ ...b, src: imageUrl(ctx, b.logo) })));
 	const present = $derived(NICHES.filter((n) => brands.some((b) => b.niche === n.value)));
 	const shown = $derived(niche === 'all' ? brands : brands.filter((b) => b.niche === niche));
-	const tileTones = ['bg-ivoire', 'bg-hemel', 'bg-paper'];
+	const tileTones = ['bg-ivoire', 'bg-sky', 'bg-paper'];
 	const chip = (on: boolean) =>
 		cn(
 			'inline-flex min-h-10 cursor-pointer items-center rounded-full border border-bordeaux px-4.5 text-[0.6875rem] tracking-[0.18em] uppercase transition-colors duration-400',

@@ -1,4 +1,4 @@
-<!-- CTA: one calm invitation. On Bordeaux the primary becomes an Ivoire outline (never Hemel: fails contrast). -->
+<!-- CTA after her closing sections: eyebrow, big H2 with script accent, 17.5px text, one button. On Bordeaux: Rose eyebrow, Paper text, a Paper pill. -->
 <script lang="ts">
 	import { Button, Container, Section } from '$lib/components/ui';
 	import type { Surface } from '$lib/components/ui/section/Section.svelte';
@@ -8,7 +8,7 @@
 	import { str, type BlockProps } from './types';
 
 	let { props }: BlockProps = $props();
-	const surface = $derived((str(props.surface) || 'hemel') as Surface);
+	const surface = $derived((str(props.surface) || 'sky') as Surface);
 	const inverse = $derived(surface === 'bordeaux');
 	const pca = $derived(str(props.logo) === 'pca');
 </script>
@@ -17,13 +17,13 @@
 	<Container>
 		<div class={cn('grid items-center gap-12', pca && 'lg:grid-cols-[1.2fr_1fr]')}>
 			<div>
-				{#if str(props.eyebrow)}<p class={cn('type-eyebrow', inverse ? 'text-ivoire/85' : 'text-bordeaux')}>{str(props.eyebrow)}</p>{/if}
-				<Heading text={str(props.title)} class={cn('mt-5 max-w-[18ch]', inverse && 'text-ivoire!')} />
+				{#if str(props.eyebrow)}<p class={cn('type-eyebrow', inverse ? 'text-rose' : 'text-bordeaux')}>{str(props.eyebrow)}</p>{/if}
+				<Heading text={str(props.title)} class={cn('mt-4 max-w-[18ch]', inverse && 'text-paper!')} />
 				{#if str(props.body)}
-					<p class={cn('type-epigraph mt-6 max-w-[34rem]', inverse ? 'text-ivoire/90' : 'text-espresso')}>{@html inline(str(props.body))}</p>
+					<p class={cn('mt-5 max-w-[50ch] text-[17.5px] leading-[1.65]', inverse ? 'text-paper/90' : 'text-ink-soft')}>{@html inline(str(props.body))}</p>
 				{/if}
 				{#if str(props.label)}
-					<div class="mt-10">
+					<div class="mt-8">
 						<Button href={str(props.href) || '#'} variant={inverse ? 'inverse' : 'primary'}>{str(props.label)}</Button>
 					</div>
 				{/if}

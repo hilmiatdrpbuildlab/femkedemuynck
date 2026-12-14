@@ -1,6 +1,7 @@
 <!--
 	Dialog / Drawer: native <dialog> + showModal() (focus trap and Esc for free).
-	Only ever opened by the user. Paper panel, shadow-paper, Espresso/40 backdrop,
+	Only ever opened by the user. Paper panel, shadow-paper, Espresso/40 backdrop
+	(fullscreen = her sales-page menu: the whole viewport in Paper),
 	300ms fade + 8px rise.
 -->
 <script lang="ts">
@@ -19,7 +20,7 @@
 	}: {
 		open?: boolean;
 		title: string;
-		variant?: 'dialog' | 'drawer';
+		variant?: 'dialog' | 'drawer' | 'fullscreen';
 		side?: 'left' | 'right';
 		onclose?: () => void;
 		children: Snippet;
@@ -50,7 +51,9 @@
 		'fdm-dialog m-0 max-h-none max-w-none bg-paper p-0 text-ink shadow-paper backdrop:bg-scrim',
 		variant === 'dialog'
 			? 'top-1/2 left-1/2 w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2'
-			: cn('top-0 h-dvh w-[min(34rem,100vw)]', side === 'right' ? 'right-0 left-auto' : 'left-0'),
+			: variant === 'fullscreen'
+				? 'inset-0 h-dvh w-screen shadow-none'
+				: cn('top-0 h-dvh w-[min(34rem,100vw)]', side === 'right' ? 'right-0 left-auto' : 'left-0'),
 		klass
 	)}
 >

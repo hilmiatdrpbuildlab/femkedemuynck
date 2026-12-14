@@ -22,12 +22,12 @@
 
 <Seo title={`${post.title} · Femke De Muynck`} description={post.excerpt} type="article" />
 
-<header class="bg-bordeaux px-gutter py-16 text-center text-ivoire sm:py-20">
-	<p class="type-eyebrow text-ivoire/80">
+<header class="bg-bordeaux px-gutter py-16 text-center text-paper sm:py-20">
+	<p class="type-eyebrow text-paper/80">
 		— {isLetter ? 'Brief' : 'Gids'} · {formatDate(post.publishedAt)} · {post.readingMinutes} min —
 	</p>
-	<h1 class="type-h1 mx-auto mt-6 max-w-[18ch] text-ivoire!">{@html inline(post.title, { heading: true })}</h1>
-	<p class="type-epigraph mx-auto mt-6 max-w-xl text-ivoire/85">{post.excerpt}</p>
+	<h1 class="type-h1 mx-auto mt-6 max-w-[18ch] text-paper!">{@html inline(post.title, { heading: true })}</h1>
+	<p class="type-epigraph mx-auto mt-6 max-w-xl text-paper/85">{post.excerpt}</p>
 </header>
 
 <article class="pt-8">

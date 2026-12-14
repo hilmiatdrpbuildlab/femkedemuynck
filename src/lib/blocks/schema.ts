@@ -41,7 +41,7 @@ const surface: Field = {
 	kind: 'select',
 	options: [
 		{ value: 'paper', label: 'Paper (standaard)' },
-		{ value: 'hemel', label: 'Hemel (rustpunt)' },
+		{ value: 'hemel', label: 'Sky (rustpunt)' },
 		{ value: 'ivoire', label: 'Ivoire (warmte)' },
 		{ value: 'bordeaux', label: 'Bordeaux (één keer per pagina)' }
 	],
@@ -132,7 +132,7 @@ const baseSchemas: BlockSchema[] = [
 		fields: [
 			{ key: 'quote', label: 'Citaat', kind: 'heading', required: true, hint: headingHint },
 			{ key: 'attribution', label: 'Naam', kind: 'text' },
-			{ key: 'label', label: 'Eyebrow onderaan', kind: 'text' },
+			{ key: 'label', label: 'Eyebrow', kind: 'text' },
 			{
 				key: 'surface',
 				label: 'Achtergrond',

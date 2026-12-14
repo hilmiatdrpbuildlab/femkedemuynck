@@ -12,13 +12,13 @@
 	const one = $derived(imageUrl(ctx, props.imageOne));
 	const two = $derived(imageUrl(ctx, props.imageTwo));
 	const tags = $derived(list<string>(props.tags));
-	const tagTones = ['bg-bordeaux text-paper', 'bg-ivoire text-bordeaux', 'bg-hemel text-espresso', 'border border-bordeaux text-bordeaux'];
+	const tagTones = ['bg-bordeaux text-paper', 'bg-ivoire text-bordeaux', 'bg-sky text-espresso', 'border border-bordeaux text-bordeaux'];
 </script>
 
 <section id={str(props.anchor) || undefined} class="scroll-mt-24 overflow-hidden py-section-sm">
 	<Container class="grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 		<div class="relative mx-auto h-[26rem] w-full max-w-md sm:h-[30rem]">
-			<span aria-hidden="true" class="absolute bottom-0 left-[12%] size-[70%] rounded-full bg-hemel/45"></span>
+			<span aria-hidden="true" class="absolute bottom-0 left-[12%] size-[70%] rounded-full bg-sky"></span>
 			{#if one}
 				<figure class="absolute top-0 left-0 w-[52%] -rotate-[5deg] bg-paper p-2.5 pb-1 shadow-lift">
 					<img src={one} alt="" loading="lazy" class="aspect-[3/4] w-full object-cover" />

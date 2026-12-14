@@ -4,7 +4,7 @@
 	Allura word, two pill buttons and a Bordeaux stats bar.
 -->
 <script lang="ts">
-	import { Container } from '$lib/components/ui';
+	import { Button, Container } from '$lib/components/ui';
 	import Pill from '../creator/Pill.svelte';
 	import Sparkle from '../creator/Sparkle.svelte';
 	import { imageUrl, list, str, type BlockProps } from './types';
@@ -12,7 +12,6 @@
 	let { props, ctx }: BlockProps = $props();
 	const portrait = $derived(imageUrl(ctx, props.portrait));
 	const stats = $derived(list<{ value: string; label: string }>(props.stats).filter((s) => s.value));
-	const btn = 'inline-flex min-h-12 items-center rounded-full px-6 text-[0.6875rem] font-medium tracking-[0.2em] uppercase transition-colors duration-400';
 </script>
 
 <section class="relative" aria-label="{str(props.nameTop)} {str(props.nameBottom)}">
@@ -32,7 +31,7 @@
 					{#if portrait}
 						<img src={portrait} alt="{str(props.nameTop)} {str(props.nameBottom)}" class="absolute inset-0 h-full w-full origin-bottom scale-[1.08] object-cover object-[50%_20%]" fetchpriority="high" />
 					{:else}
-						<div class="stripes-hemel h-full w-full"></div>
+						<div class="stripes-sky h-full w-full"></div>
 					{/if}
 				</div>
 
@@ -61,23 +60,23 @@
 		{/if}
 		<p class="mx-auto mt-5 max-w-3xl font-display text-[clamp(1.6rem,1.2rem+1.8vw,2.4rem)] leading-[1.2] text-espresso italic">
 			{str(props.taglineBefore)}
-			{#if str(props.scriptWord)}<span class="font-script text-[1.25em] text-bordeaux not-italic">{str(props.scriptWord)}</span>{/if}
+			{#if str(props.scriptWord)}<span class="accent-roman">{str(props.scriptWord)}</span>{/if}
 			{str(props.taglineAfter)}
 		</p>
 		<div class="mt-7 flex flex-wrap justify-center gap-2.5">
 			{#if str(props.primaryLabel)}
-				<a href={str(props.primaryHref) || '#'} class="{btn} bg-bordeaux text-paper hover:bg-bordeaux-deep">{str(props.primaryLabel)}</a>
+				<Button href={str(props.primaryHref) || '#'}>{str(props.primaryLabel)}</Button>
 			{/if}
 			{#if str(props.secondaryLabel)}
-				<a href={str(props.secondaryHref) || '#'} class="{btn} border border-bordeaux bg-paper text-bordeaux hover:bg-bordeaux hover:text-paper">{str(props.secondaryLabel)} ↗</a>
+				<Button variant="secondary" href={str(props.secondaryHref) || '#'} class="bg-paper">{str(props.secondaryLabel)}</Button>
 			{/if}
 		</div>
 
 		{#if stats.length}
-			<dl class="mt-11 grid grid-cols-2 rounded-md md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))] bg-bordeaux p-2">
+			<dl class="mt-11 grid grid-cols-2 rounded-lg bg-bordeaux p-2 md:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
 				{#each stats as s, i (i)}
 					<div class="flex flex-col-reverse px-3 py-6">
-						<dt class="mt-2 text-[0.6875rem] leading-normal tracking-[0.18em] text-hemel uppercase">{s.label}</dt>
+						<dt class="mt-2 text-[0.6875rem] leading-normal tracking-[0.18em] text-rose uppercase">{s.label}</dt>
 						<dd class="font-display text-[clamp(2.4rem,1.8rem+2.4vw,3.6rem)] leading-none text-paper italic tabular">{s.value}</dd>
 					</div>
 				{/each}
