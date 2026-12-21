@@ -2,7 +2,7 @@
  * Brand-safe inline formatting for CMS text. The only allowed marks are
  * italic and link (design system §3.3), so the "rich text" grammar is tiny:
  *
- *   *woorden*         -> <em>        (in a headline: switches italic -> roman, the brand's accent)
+ *   *woorden*         -> <em>        (in a headline: the Allura script accent, as on her sales page)
  *   [tekst](/pad)     -> quiet link with a hairline, never an underline
  *   blank line        -> new paragraph (paragraphs() only)
  *

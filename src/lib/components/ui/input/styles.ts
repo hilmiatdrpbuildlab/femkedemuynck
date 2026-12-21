@@ -1,7 +1,7 @@
-// Boxed fields: Paper background, 1px border at 22% Bordeaux, 2px radius.
+// Boxed fields: Paper background, 1px border at 22% Bordeaux, soft 10px radius.
 // Focus = full Bordeaux border, no glow. Error = Bordeaux border.
 export const fieldBase =
-	'w-full bg-paper text-ink font-sans text-body rounded-xs border border-line-soft px-4 ' +
+	'w-full bg-paper text-ink font-sans text-body rounded-sm border border-line-soft px-4 ' +
 	'transition-colors duration-400 ease-quiet placeholder:text-ink-soft/60 ' +
 	'focus:border-bordeaux focus:outline-none focus-visible:outline-none ' +
 	'aria-[invalid=true]:border-bordeaux disabled:opacity-50';

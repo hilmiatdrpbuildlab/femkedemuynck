@@ -3,7 +3,7 @@
 	change freely while the page keeps its rhythm. Drag a block by its handle, or use ▲ ▼.
 -->
 <script lang="ts">
-	import { blockSchemas, schemaByType, scriptMomentCount, bordeauxSurfaceCount, type BlockGroup } from '$lib/blocks/schema';
+	import { blockSchemas, schemaByType, scriptMomentCount, bordeauxSurfaceCount, MAX_SCRIPT_MOMENTS, type BlockGroup } from '$lib/blocks/schema';
 	import { Dialog, Icon } from '$lib/components/ui';
 	import type { Block } from '$lib/types';
 	import { cn } from '$lib/utils';
@@ -15,7 +15,7 @@
 	let {
 		blocks = $bindable([]),
 		media = [],
-		allowedGroups = ['Editoriaal', 'Overzicht', 'Academy'],
+		allowedGroups = ['Editoriaal', 'Creator', 'Overzicht', 'Academy'],
 		issues = []
 	}: { blocks: Block[]; media?: MediaOption[]; allowedGroups?: BlockGroup[]; issues?: Array<{ blockId: string | null; message: string }> } = $props();
 
@@ -70,9 +70,9 @@
 </script>
 
 <div class="flex flex-col gap-3">
-	{#if scripts > 1}
+	{#if scripts > MAX_SCRIPT_MOMENTS}
 		<p class="border-l border-bordeaux bg-ivoire px-4 py-3 text-ui" role="status">
-			<span class="text-bordeaux">◆</span> Deze pagina heeft {scripts} Allura-momenten. Het merkboek vraagt er één: een naam, een handtekening.
+			<span class="text-bordeaux">◆</span> Deze pagina heeft {scripts} Allura-momenten. Houd het bij {MAX_SCRIPT_MOMENTS}: een naam, een groet, een woord.
 		</p>
 	{/if}
 	{#if bordeaux > 1}

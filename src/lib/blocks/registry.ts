@@ -25,6 +25,23 @@ import TestimonialsBlock from '$lib/components/public/blocks/TestimonialsBlock.s
 import AuthorNoteBlock from '$lib/components/public/blocks/AuthorNoteBlock.svelte';
 import BrandStripBlock from '$lib/components/public/blocks/BrandStripBlock.svelte';
 import FaqBlock from '$lib/components/public/blocks/FaqBlock.svelte';
+import ArchHeroBlock from '$lib/components/public/blocks/ArchHeroBlock.svelte';
+import LogoMarqueeBlock from '$lib/components/public/blocks/LogoMarqueeBlock.svelte';
+import FeatureCardsBlock from '$lib/components/public/blocks/FeatureCardsBlock.svelte';
+import VideoShowcaseBlock from '$lib/components/public/blocks/VideoShowcaseBlock.svelte';
+import VideoLibraryBlock from '$lib/components/public/blocks/VideoLibraryBlock.svelte';
+import HookTestBlock from '$lib/components/public/blocks/HookTestBlock.svelte';
+import PolaroidGalleryBlock from '$lib/components/public/blocks/PolaroidGalleryBlock.svelte';
+import BrandWallBlock from '$lib/components/public/blocks/BrandWallBlock.svelte';
+import ServicesBlock from '$lib/components/public/blocks/ServicesBlock.svelte';
+import ProcessStepsBlock from '$lib/components/public/blocks/ProcessStepsBlock.svelte';
+import ReviewCardsBlock from '$lib/components/public/blocks/ReviewCardsBlock.svelte';
+import AboutPolaroidsBlock from '$lib/components/public/blocks/AboutPolaroidsBlock.svelte';
+import AudienceArchBlock from '$lib/components/public/blocks/AudienceArchBlock.svelte';
+import PlatformStatsBlock from '$lib/components/public/blocks/PlatformStatsBlock.svelte';
+import PillarsBlock from '$lib/components/public/blocks/PillarsBlock.svelte';
+import FeedGridBlock from '$lib/components/public/blocks/FeedGridBlock.svelte';
+import ContactCtaBlock from '$lib/components/public/blocks/ContactCtaBlock.svelte';
 
 export const blockComponents: Record<string, Component<BlockProps>> = {
 	hero: HeroBlock,
@@ -47,5 +64,22 @@ export const blockComponents: Record<string, Component<BlockProps>> = {
 	testimonials: TestimonialsBlock,
 	'author-note': AuthorNoteBlock,
 	'brand-strip': BrandStripBlock,
-	faq: FaqBlock
+	faq: FaqBlock,
+	'arch-hero': ArchHeroBlock,
+	'logo-marquee': LogoMarqueeBlock,
+	'feature-cards': FeatureCardsBlock,
+	'video-showcase': VideoShowcaseBlock,
+	'video-library': VideoLibraryBlock,
+	'hook-test': HookTestBlock,
+	'polaroid-gallery': PolaroidGalleryBlock,
+	'brand-wall': BrandWallBlock,
+	services: ServicesBlock,
+	'process-steps': ProcessStepsBlock,
+	'review-cards': ReviewCardsBlock,
+	'about-polaroids': AboutPolaroidsBlock,
+	'audience-arch': AudienceArchBlock,
+	'platform-stats': PlatformStatsBlock,
+	pillars: PillarsBlock,
+	'feed-grid': FeedGridBlock,
+	'contact-cta': ContactCtaBlock
 };

@@ -23,5 +23,40 @@ export const variables = defineEnvVars({
 		description: 'Optional public URL prefix for the public bucket. Empty: images are served through /media/… by the Worker.'
 	},
 	AUTH_SECRET: { schema: (v) => optional(v) ?? 'dev-auth-secret-change-me', description: 'Secret for signed tokens.' },
-	PAYMENT_WEBHOOK_SECRET: { schema: (v) => optional(v) ?? 'dev-webhook-secret-change-me', description: 'Webhook signature secret.' }
+	PAYMENT_WEBHOOK_SECRET: { schema: (v) => optional(v) ?? 'dev-webhook-secret-change-me', description: 'Webhook signature secret.' },
+
+	// HeyClients → Scrada bridge (see src/lib/server/scrada/README.md). Empty = bridge off.
+	CRON_SECRET: {
+		schema: optional,
+		description: 'Bearer secret for /api/cron/* (the Cron Trigger sends it).'
+	},
+	HEYCLIENTS_TOKEN: {
+		schema: optional,
+		description: "Private Integration Token of Femke's HeyClients sub-account (read-only scopes)."
+	},
+	HEYCLIENTS_LOCATION_ID: {
+		schema: optional,
+		description: 'HeyClients location (sub-account) id.'
+	},
+	SCRADA_ENVIRONMENT: {
+		schema: (v) => (optional(v) === 'production' ? 'production' : 'test'),
+		description: 'Scrada API: "test" (apitest.scrada.be, default) or "production".'
+	},
+	SCRADA_COMPANY_ID: { schema: optional, description: 'Company UUID in Scrada.' },
+	SCRADA_API_KEY: { schema: optional, description: 'Scrada API key (X-API-KEY).' },
+	SCRADA_PASSWORD: { schema: optional, description: 'Scrada API key password (X-PASSWORD).' },
+	SCRADA_LIVE_FROM: {
+		schema: optional,
+		description:
+			'Go-live day agreed with Femke, YYYY-MM-DD (Belgian date). Empty = bridge off. Earlier sales are never sent.'
+	},
+	SCRADA_DRY_RUN: {
+		schema: (v) => optional(v) !== '0',
+		description: 'Default on: map and log, send nothing. Set to 0 to really send receipts.'
+	},
+	BREVO_API_KEY: { schema: optional, description: 'Brevo API key (transactional e-mail). Used for the Scrada bridge alerts.' },
+	EMAIL_FROM: { schema: optional, description: 'Sender address for alerts; must be a verified sender/domain in Brevo.' },
+	EMAIL_FROM_NAME: { schema: optional, description: 'Sender name for alerts.' },
+	SCRADA_ALERT_TO: { schema: optional, description: "Femke's address for sales that need her action (comma-separated)." },
+	SCRADA_ALERT_TEAM: { schema: optional, description: 'DRP team address(es): cc on held sales, and run failures.' }
 });

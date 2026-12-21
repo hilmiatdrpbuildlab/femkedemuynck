@@ -1,4 +1,4 @@
-<!-- Tag / Badge: Ivoire background, Bordeaux eyebrow text, no radius. -->
+<!-- Tag / Badge: pill, Ivoire background, Bordeaux eyebrow text. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { cn } from '$lib/utils';
@@ -23,7 +23,7 @@
 	};
 </script>
 
-<span class={cn('type-eyebrow inline-flex items-center gap-2 px-2.5 py-1 whitespace-nowrap', tones[tone], klass)}>
+<span class={cn('type-eyebrow inline-flex items-center gap-2 rounded-full px-3 py-1 whitespace-nowrap', tones[tone], klass)}>
 	{@render children()}
 	{#if onremove}
 		<button type="button" class="-mr-1 cursor-pointer px-1 opacity-70 hover:opacity-100" aria-label="Verwijder filter" onclick={onremove}>×</button>

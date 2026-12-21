@@ -10,6 +10,7 @@ import { templates } from '../email/templates';
 import type { DB } from './index';
 import * as t from './schema';
 import { courseModules } from './seed-course';
+import { creatorPages } from './seed-creator';
 import { seedPages, seedPosts } from './seed-pages';
 
 export const DEMO_ACCOUNTS = [
@@ -103,7 +104,7 @@ async function seed(db: DB) {
 
 	/* ---------- pages & posts ---------- */
 	const admin = users[0];
-	const pageRows = seedPages().map((p) => ({
+	const pageRows = [...seedPages(), ...creatorPages()].map((p) => ({
 		...base(90),
 		slug: p.slug,
 		title: p.title,

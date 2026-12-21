@@ -12,7 +12,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
+			// Separate build config: see wrangler.build.jsonc (keeps worker/index.js from being overwritten).
+			adapter: adapter({ config: 'wrangler.build.jsonc' }),
 			alias: { $lib: 'src/lib' },
 			// Security headers: SvelteKit adds nonces/hashes for its own scripts.
 			csp: {
@@ -21,7 +22,9 @@ export default defineConfig({
 					'default-src': ['self'],
 					'script-src': ['self'],
 					'style-src': ['self', 'unsafe-inline'],
+					// All images and videos (including the portfolio under creator/) load from Neon object storage.
 					'img-src': ['self', 'data:', 'blob:', 'https://*.aws.neon.tech'],
+					'media-src': ['self', 'blob:', 'https://*.aws.neon.tech'],
 					'font-src': ['self', 'data:'],
 					// Browsers upload straight to Neon object storage with presigned URLs.
 					'connect-src': ['self', 'https://*.aws.neon.tech'],

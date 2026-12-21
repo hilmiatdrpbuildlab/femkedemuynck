@@ -1,6 +1,8 @@
 // CMS pages and letters for the demo. All content is editable in /admin.
 import type { Block } from '$lib/types';
 import { uuidv7 } from '../crypto';
+import { homeCreatorBlocks, marquee } from './seed-creator';
+import { academyVoiceBlocks, COLOFON, homeVoiceTail, overVoiceBlocks, SEO } from './seed-voice';
 
 const b = (type: string, props: Record<string, unknown>): Block => ({ id: uuidv7(), type, props });
 
@@ -13,6 +15,16 @@ export interface SeedPage {
 }
 
 export function seedPages(): SeedPage[] {
+	return basePages().map((p) => {
+		if (p.slug === '') return { ...p, seo: SEO.home, blocks: [...homeCreatorBlocks(), ...homeVoiceTail()] };
+		if (p.slug === 'over') return { ...p, seo: SEO.over, blocks: overVoiceBlocks() };
+		if (p.slug === 'academy') return { ...p, seo: SEO.academy, blocks: academyVoiceBlocks() };
+		if (p.slug === 'colofon') return legal('colofon', 'Colofon', COLOFON);
+		return p;
+	});
+}
+
+function basePages(): SeedPage[] {
 	return [
 		/* ------------------------------------------------ Home */
 		{
@@ -25,20 +37,7 @@ export function seedPages(): SeedPage[] {
 					'Coaching, e-books en kleine cursussen voor wie liever vertraagt dan versnelt. Begin waar je bent. De rest komt vanzelf.'
 			},
 			blocks: [
-				b('hero', {
-					eyebrow: 'Maison Bordeaux · 2026',
-					title: 'Een leven met *tempo* —',
-					scriptWord: 'jouw',
-					scriptTail: '*tempo*.',
-					lede: 'Coaching, e-books en kleine cursussen voor wie liever *vertraagt* dan versnelt. Begin waar je bent. De rest komt vanzelf.',
-					primaryLabel: 'Ontdek de academy',
-					primaryHref: '/academy',
-					secondaryLabel: 'Lees een brief',
-					secondaryHref: '/brieven',
-					portraitMediaId: '',
-					portraitLabel: 'Portret · 4:5',
-					stamp: true
-				}),
+				...homeCreatorBlocks(),
 				b('chapters', {
 					eyebrow: '— Wie we zijn —',
 					title: 'Een rustige gids voor wie zichzelf wat *zachter* wil benaderen.',
@@ -150,10 +149,7 @@ export function seedPages(): SeedPage[] {
 					note: '7 modules · 35 video’s · levenslange toegang',
 					proof: '100+ merksamenwerkingen'
 				}),
-				b('brand-strip', {
-					label: 'Het systeem achter samenwerkingen met 100+ merken',
-					brands: ['Maison Lumen', 'Atelier Noord', 'Sœur Studio', 'Oaklane', 'Bloei', 'Kade & Co']
-				}),
+				marquee(),
 				b('prose', {
 					eyebrow: '— Laten we eerlijk zijn —',
 					title: 'Het ligt niet aan *jou*.',

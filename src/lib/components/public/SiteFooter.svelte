@@ -1,13 +1,15 @@
-<!-- Footer on Ivoire: monogram, one-sentence bio, the single underline newsletter field, legal links. -->
+<!-- Footer after her sales page: Paper under a hairline, logo, spaced-caps links in her muted brown, the newsletter, a small legal line. -->
 <script lang="ts">
 	import { Logo } from '$lib/components/editorial';
 	import NewsletterForm from './NewsletterForm.svelte';
 
 	const columns = [
 		{
-			title: 'Maison Bordeaux',
+			title: 'Femke De Muynck',
 			links: [
 				{ href: '/over', label: 'Over Femke' },
+				{ href: '/ugc', label: 'UGC-portfolio' },
+				{ href: '/mediakit', label: 'Media kit' },
 				{ href: '/academy', label: 'The Paid Creator Academy' },
 				{ href: '/brieven', label: 'Brieven' },
 				{ href: '/gidsen', label: 'Gidsen & e-books' },
@@ -26,34 +28,34 @@
 	];
 </script>
 
-<footer class="bg-ivoire text-espresso">
-	<div class="mx-auto grid max-w-page gap-14 px-gutter py-20 lg:grid-cols-12">
+<footer class="border-t border-line-soft bg-paper text-espresso">
+	<div class="mx-auto grid max-w-page gap-12 px-5 pt-14 pb-12 lg:grid-cols-12">
 		<div class="lg:col-span-4">
-			<Logo variant="mono" width={96} />
-			<p class="type-epigraph mt-6 max-w-xs text-espresso">
-				Een rustige gids voor wie zichzelf wat zachter wil leren benaderen.
+			<Logo variant="long" width={190} />
+			<p class="mt-6 max-w-xs font-display text-[1.375rem] leading-snug text-bordeaux italic">
+				Veel te ambitieus voor een <span class="accent-roman">realistisch</span> leven.
 			</p>
 		</div>
 		{#each columns as col (col.title)}
 			<nav aria-label={col.title} class="lg:col-span-2">
 				<p class="type-eyebrow text-bordeaux">{col.title}</p>
-				<ul class="mt-5 space-y-3 text-ui">
+				<ul class="mt-5 space-y-3 font-sans text-[11px] leading-snug tracking-[0.22em] text-ink-soft uppercase">
 					{#each col.links as link (link.href)}
-						<li><a href={link.href} class="border-b border-transparent pb-0.5 transition-colors duration-400 hover:border-bordeaux">{link.label}</a></li>
+						<li><a href={link.href} class="transition-colors duration-300 hover:text-bordeaux">{link.label}</a></li>
 					{/each}
 				</ul>
 			</nav>
 		{/each}
-		<div class="lg:col-span-4">
-			<p class="type-eyebrow text-bordeaux">Brieven · eens per week</p>
-			<p class="mt-5 text-ui">Soms een brief, soms een stilte. Uitschrijven kan altijd.</p>
+		<div class="rounded-lg bg-ivoire p-6 sm:p-8 lg:col-span-4">
+			<p class="type-eyebrow text-bordeaux">In je mailbox</p>
+			<p class="mt-4 text-[0.9375rem] text-ink-soft">Wat ik leer als creator, gewoon gedeeld. Uitschrijven kan altijd.</p>
 			<NewsletterForm underline class="mt-4" />
 		</div>
 	</div>
-	<div class="border-t border-bordeaux/25">
-		<div class="mx-auto flex max-w-page flex-col items-center justify-between gap-3 px-gutter py-6 sm:flex-row">
-			<p class="type-eyebrow text-bordeaux">— Maison Bordeaux · Coaching · MMXXVI —</p>
-			<p class="type-caption text-espresso/70">Gent · België · femke@maisonbordeaux.be</p>
+	<div class="mx-auto max-w-page px-5 pb-[calc(48px+env(safe-area-inset-bottom,0px))]">
+		<div class="flex flex-col gap-2 border-t border-bordeaux/12 pt-5 text-[11px] leading-[1.8] tracking-[0.02em] text-ink-soft sm:flex-row sm:justify-between">
+			<p>© 2026 FDM Collective BV</p>
+			<p>Karel Ledeganckstraat 33, 9940 Evergem · btw BE 1044.713.259 · <a class="hover:text-bordeaux" href="mailto:ugc@byfxm.com">ugc@byfxm.com</a></p>
 		</div>
 	</div>
 </footer>

@@ -1,15 +1,16 @@
 <!--
 	Section: applies py-section and an optional surface.
-	Rhythm down a page: Paper → Hemel → Paper → Bordeaux (once) → Ivoire → Paper.
-	Fades in once (600ms, 12px rise) as it enters the viewport; never with reduced motion.
+	Rhythm down a page, as on her sales page: Paper → Sky → Paper → Bordeaux → Ivoire → Paper.
+	Fades in once (1s, 30px rise) as it enters the viewport; never with reduced motion.
 -->
 <script lang="ts" module>
-	export type Surface = 'paper' | 'hemel' | 'ivoire' | 'bordeaux' | 'wash';
+	export type Surface = 'paper' | 'sky' | 'hemel' | 'ivoire' | 'bordeaux' | 'wash';
 	export const surfaces: Record<Surface, string> = {
 		paper: 'bg-paper text-ink',
-		hemel: 'bg-hemel text-espresso',
+		sky: 'bg-sky text-espresso',
+		hemel: 'bg-sky text-espresso', /* her page uses the softer Sky for full sections */
 		ivoire: 'bg-ivoire text-espresso',
-		bordeaux: 'bg-bordeaux text-ivoire',
+		bordeaux: 'bg-bordeaux text-paper',
 		wash: 'bg-wash text-ink'
 	};
 </script>
@@ -27,6 +28,7 @@
 		animate = true,
 		children,
 		class: klass = '',
+		inner = '',
 		...rest
 	}: {
 		surface?: Surface;
@@ -36,6 +38,8 @@
 		animate?: boolean;
 		children: Snippet;
 		class?: string;
+		/** classes for the inner (reveal) wrapper, e.g. a grid that spans the section */
+		inner?: string;
 		[key: string]: unknown;
 	} = $props();
 
@@ -45,11 +49,11 @@
 <svelte:element
 	this={as}
 	{id}
-	class={cn(surfaces[surface], pad[density], 'scroll-mt-24', klass)}
+	class={cn(surfaces[surface], pad[density], 'scroll-mt-20', klass)}
 	data-surface={surface}
 	{...rest}
 >
-	<div class={animate ? 'reveal' : ''} use:reveal={animate}>
+	<div class={cn(animate && 'reveal', inner)} use:reveal={animate}>
 		{@render children()}
 	</div>
 </svelte:element>

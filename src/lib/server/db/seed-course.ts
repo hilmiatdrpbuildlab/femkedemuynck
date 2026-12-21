@@ -1,4 +1,5 @@
-// The Paid Creator Academy: 7 modules, 35 lessons. Demo copy in the brand voice.
+// The Paid Creator Academy: demo course data for the learning area (7 modules, 35 lessons).
+// The real course has 8 modules (see seed-voice.ts and her sales page); update with Femke's lesson list.
 
 export interface SeedLesson {
 	title: string;

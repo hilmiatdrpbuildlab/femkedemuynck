@@ -18,10 +18,10 @@
 			{#if str(props.eyebrow) || str(props.title)}
 				<div class={cn(center ? 'lg:col-span-12' : 'lg:col-span-4')}>
 					{#if str(props.eyebrow)}
-						<p class={cn('type-eyebrow', inverse ? 'text-ivoire' : 'text-bordeaux')}>{str(props.eyebrow)}</p>
+						<p class={cn('type-eyebrow', inverse ? 'text-paper' : 'text-bordeaux')}>{str(props.eyebrow)}</p>
 					{/if}
 					{#if str(props.title)}
-						<Heading text={str(props.title)} as={index === 0 ? 'h1' : 'h2'} class={cn('mt-4', inverse && 'text-ivoire!')} />
+						<Heading text={str(props.title)} as={index === 0 ? 'h1' : 'h2'} class={cn('mt-4', inverse && 'text-paper!')} />
 					{/if}
 				</div>
 			{/if}

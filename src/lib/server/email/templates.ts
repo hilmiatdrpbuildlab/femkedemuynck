@@ -26,14 +26,14 @@ function layout(opts: { eyebrow: string; title: string; body: string; button?: {
 	return `<!doctype html><html lang="nl"><body style="margin:0;background:${C.paper};color:${C.espresso}">
 <div style="max-width:560px;margin:0 auto;padding:40px 28px;font-family:${sans};font-size:15px;line-height:1.65">
 	<p style="text-align:center;font-family:${serif};font-style:italic;font-size:26px;color:${C.bordeaux};margin:0">Femke De Muynck</p>
-	<p style="text-align:center;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:${C.bordeaux};margin:6px 0 32px">— Maison Bordeaux —</p>
+	<p style="text-align:center;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:${C.bordeaux};margin:6px 0 32px">— Content creator &amp; UGC expert —</p>
 	<div style="border-top:1px solid ${C.bordeaux};padding-top:28px">
 		<p style="font-size:11px;letter-spacing:0.28em;text-transform:uppercase;color:${C.bordeaux};margin:0 0 12px">${escapeHtml(opts.eyebrow)}</p>
 		<h1 style="font-family:${serif};font-style:italic;font-weight:300;font-size:34px;line-height:1.05;color:${C.bordeaux};margin:0 0 20px">${escapeHtml(opts.title)}</h1>
 		${opts.body}
 		${button}
 	</div>
-	<p style="margin-top:40px;border-top:1px solid ${C.ivoire};padding-top:16px;font-size:11px;color:${C.espresso};opacity:.7">${opts.footnote ?? 'Femke De Muynck Coaching · Maison Bordeaux · Gent, België'}</p>
+	<p style="margin-top:40px;border-top:1px solid ${C.ivoire};padding-top:16px;font-size:11px;color:${C.espresso};opacity:.7">${opts.footnote ?? 'FDM Collective BV · Evergem, België · ugc@byfxm.com'}</p>
 </div></body></html>`;
 }
 
@@ -149,3 +149,83 @@ export const templates: Record<string, { label: string; render: (d: TemplateData
 		})
 	}
 };
+
+/* ---------------- Scrada bridge alerts (sent through Brevo, see ../scrada-bridge.ts) ---------------- */
+
+export interface ScradaHeldItem {
+	transactionId: string;
+	/** Belgian date, YYYY-MM-DD. */
+	day: string;
+	amount: string;
+	customer: string;
+	company?: string | null;
+	/** The VAT number exactly as the buyer typed it, if any. */
+	vatAsTyped?: string | null;
+	/** True when the sale was already sent to Scrada before this problem appeared. */
+	alreadyInScrada: boolean;
+	problems: { code: string; detail: string }[];
+}
+
+function heldAdvice(item: ScradaHeldItem, code: string, detail: string): string {
+	switch (code) {
+		case 'refunded':
+			return item.alreadyInScrada
+				? 'Er is (een deel) terugbetaald. Deze verkoop staat al in Scrada: maak er een creditnota of correctie voor.'
+				: 'Er is (een deel) terugbetaald voor de verkoop doorgestuurd werd. De koppeling stuurt ze niet door: boek ze zelf in Scrada als dat nodig is.';
+		case 'vat-number-unclear':
+			return `Het btw-nummer${item.vatAsTyped ? ` “${escapeHtml(item.vatAsTyped)}”` : ''} lijkt niet geldig, dus er is nog niets naar Scrada gestuurd. Pas het btw-nummer aan bij het contact in HeyClients (binnen 7 dagen), dan stuurt de koppeling de verkoop vanzelf door. Is het een particulier, maak het veld dan leeg.`;
+		case 'zero-vat-without-vat-number':
+			return 'HeyClients rekende 0% btw aan zonder geldig btw-nummer. De koppeling stuurt deze verkoop niet door: boek ze zelf in Scrada, of vul binnen 7 dagen het juiste btw-nummer in bij het contact in HeyClients.';
+		case 'amount-mismatch':
+			return `De bedragen in HeyClients kloppen niet met de betaling (${escapeHtml(detail)}). Niet doorgestuurd: wij bekijken dit en laten je iets weten.`;
+		default:
+			return `Niet doorgestuurd: ${escapeHtml(detail)}.`;
+	}
+}
+
+export function renderScradaHeld(items: ScradaHeldItem[]): Rendered {
+	const blocks = items
+		.map((item) => {
+			const who = [item.customer, item.company].filter(Boolean).join(' · ');
+			const advice = item.problems.map((pr) => p(heldAdvice(item, pr.code, pr.detail))).join('');
+			return `<div style="border-top:1px solid ${C.ivoire};padding-top:16px;margin-top:16px">
+${table(row('Datum', item.day) + row('Klant', who || '—') + row('Bedrag', item.amount, true) + row('HeyClients-transactie', item.transactionId))}
+${advice}
+</div>`;
+		})
+		.join('');
+	const n = items.length;
+	return {
+		subject:
+			n === 1
+				? `Actie nodig: 1 verkoop niet automatisch naar Scrada (${items[0].day})`
+				: `Actie nodig: ${n} verkopen niet automatisch naar Scrada`,
+		html: layout({
+			eyebrow: 'HeyClients → Scrada',
+			title: n === 1 ? 'Eén verkoop vraagt je aandacht' : `${n} verkopen vragen je aandacht`,
+			body:
+				p(
+					'De koppeling tussen HeyClients en Scrada heeft deze verkopen tegengehouden, omdat er iets is wat een mens moet nakijken. Alle andere verkopen lopen gewoon door.'
+				) + blocks,
+			footnote: 'Automatisch bericht van de koppeling HeyClients → Scrada · je krijgt per probleem één mail.'
+		})
+	};
+}
+
+export function renderScradaError(summary: { reason: string; failed: { saleId: string; error: string }[] }): Rendered {
+	const failed = summary.failed.length
+		? table(summary.failed.map((f) => row(f.saleId, f.error)).join(''))
+		: '';
+	return {
+		subject: 'Scrada bridge: run failed',
+		html: layout({
+			eyebrow: 'HeyClients → Scrada',
+			title: 'A sync run failed',
+			body:
+				p(escapeHtml(summary.reason || 'Some receipts were not accepted by Scrada.')) +
+				failed +
+				p('Nothing is lost: the next hourly run retries. Check the Worker logs and the scrada_sync table if this keeps happening.'),
+			footnote: 'Automatic alert for the DRP team · at most one per 6 hours.'
+		})
+	};
+}

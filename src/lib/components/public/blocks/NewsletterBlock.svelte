@@ -10,7 +10,7 @@
 
 <Section surface="paper" density="sm">
 	<Container>
-		<div class="mx-auto flex max-w-3xl flex-col items-center border-y border-line py-14 text-center">
+		<div class="mx-auto flex max-w-3xl flex-col items-center rounded-lg bg-ivoire px-6 py-[clamp(36px,5vw,64px)] text-center">
 			{#if str(props.eyebrow)}<p class="type-eyebrow text-bordeaux">{str(props.eyebrow)}</p>{/if}
 			{#if str(props.title)}<Heading text={str(props.title)} class="mt-4" />{/if}
 			{#if str(props.body)}<p class="mt-4 max-w-prose text-ink-soft">{@html inline(str(props.body))}</p>{/if}
