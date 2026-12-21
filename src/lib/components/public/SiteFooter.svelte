@@ -54,7 +54,7 @@
 	</div>
 	<div class="mx-auto max-w-page px-5 pb-[calc(48px+env(safe-area-inset-bottom,0px))]">
 		<div class="flex flex-col gap-2 border-t border-bordeaux/12 pt-5 text-[11px] leading-[1.8] tracking-[0.02em] text-ink-soft sm:flex-row sm:justify-between">
-			<p>© 2026 FDM Collective BV</p>
+			<p>© 2026 FDM Collective BV · built by <a class="underline underline-offset-2 hover:text-bordeaux" href="https://drpbuildlab.com" target="_blank" rel="noopener">DRP BuildLab</a></p>
 			<p>Karel Ledeganckstraat 33, 9940 Evergem · btw BE 1044.713.259 · <a class="hover:text-bordeaux" href="mailto:ugc@byfxm.com">ugc@byfxm.com</a></p>
 		</div>
 	</div>
