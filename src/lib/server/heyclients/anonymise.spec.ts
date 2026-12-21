@@ -52,6 +52,33 @@ describe('anonymise HeyClients payloads', () => {
 		]);
 	});
 
+	it('redacts lower-case name copies and card details', () => {
+		const out = anonymise({
+			firstNameLowerCase: 'jan',
+			fullNameLowerCase: 'jan peeters',
+			card: {
+				brand: 'visa',
+				last4: '4242',
+				exp_month: 3,
+				exp_year: 2028,
+				authorization_code: '123'
+			},
+			receipt_url: 'https://pay.stripe.com/receipts/x',
+			amount_refunded: 0
+		}) as Json;
+		expect(out.firstNameLowerCase).toBe('[redacted]');
+		expect(out.fullNameLowerCase).toBe('[redacted]');
+		expect(out.card).toEqual({
+			brand: 'visa',
+			last4: '[redacted]',
+			exp_month: '[redacted]',
+			exp_year: '[redacted]',
+			authorization_code: '[redacted]'
+		});
+		expect(out.receipt_url).toBe('[redacted]');
+		expect(out.amount_refunded).toBe(0);
+	});
+
 	it('catches e-mail addresses under any key', () => {
 		expect(anonymise({ note: 'a@b.com' })).toEqual({ note: '[redacted-email]' });
 	});

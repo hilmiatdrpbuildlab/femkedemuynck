@@ -12,7 +12,8 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
+			// Separate build config: see wrangler.build.jsonc (keeps worker/index.js from being overwritten).
+			adapter: adapter({ config: 'wrangler.build.jsonc' }),
 			alias: { $lib: 'src/lib' },
 			// Security headers: SvelteKit adds nonces/hashes for its own scripts.
 			csp: {

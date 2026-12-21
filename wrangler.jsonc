@@ -5,22 +5,38 @@
 	"compatibility_flags": [
 		"nodejs_als"
 	],
-	"main": ".svelte-kit/cloudflare/_worker.js",
+	// worker/index.js wraps the SvelteKit worker and adds the Cron Trigger below.
+	"main": "worker/index.js",
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".svelte-kit/cloudflare"
 	},
 	"workers_dev": true,
 	"preview_urls": true,
+	// Hourly at :15 (UTC): HeyClients → Scrada sync, see worker/index.js.
+	"triggers": {
+		"crons": ["15 * * * *"]
+	},
 	"observability": {
 		"enabled": true
 	},
 	// Public configuration. Secrets (DATABASE_URL, AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID,
-	// AWS_SECRET_ACCESS_KEY, AUTH_SECRET, PAYMENT_WEBHOOK_SECRET) are set with `wrangler secret put`.
+	// AWS_SECRET_ACCESS_KEY, AUTH_SECRET, PAYMENT_WEBHOOK_SECRET, and for the Scrada bridge CRON_SECRET, HEYCLIENTS_TOKEN,
+	// SCRADA_API_KEY, SCRADA_PASSWORD, BREVO_API_KEY) are set with `wrangler secret put`.
 	"vars": {
 		"AWS_REGION": "eu-central-1",
 		"MEDIA_BUCKET_PUBLIC": "media-public",
 		"MEDIA_BUCKET_PRIVATE": "media-private",
+		// HeyClients → Scrada bridge. Off until SCRADA_LIVE_FROM is set; dry run until SCRADA_DRY_RUN is "0".
+		"HEYCLIENTS_LOCATION_ID": "T1INIETVjBEPSQzSCIcf",
+		"SCRADA_ENVIRONMENT": "test",
+		"SCRADA_LIVE_FROM": "2026-12-11",
+		"SCRADA_DRY_RUN": "0",
+		// Alerts (Brevo). EMAIL_FROM must be a verified sender in Brevo; BREVO_API_KEY is a secret.
+		"EMAIL_FROM": "hilmi.al-muhtade-billah@drpbuildlab.com",
+		"EMAIL_FROM_NAME": "Femke De Muynck – website",
+		"SCRADA_ALERT_TO": "lathif.sihab-dewantoro@drpbuildlab.com",
+		"SCRADA_ALERT_TEAM": "hilmi.al-muhtade-billah@drpbuildlab.com",
 		// public_read bucket: browsers load images straight from Neon storage
 		"MEDIA_PUBLIC_BASE_URL": "https://br-lingering-haze-b969sqh7.storage.c-7.eu-central-1.aws.neon.tech/media-public"
 	}

@@ -28,7 +28,7 @@ export function beBusinessSale(id = 'demo-2', paidAt = '2026-12-14T11:00:00Z'): 
 			name: 'Test Contact',
 			companyName: 'Testbedrijf BV',
 			email: 'facturen@example.com',
-			vatNumber: 'BE 0123.456.789',
+			vatNumber: 'BE 0123.456.749',
 			countryCode: 'BE',
 			address: {
 				street: 'Teststraat',

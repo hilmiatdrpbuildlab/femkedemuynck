@@ -29,7 +29,7 @@ describe('sale → POS receipt', () => {
 		expect(r.customer).toMatchObject({
 			name: 'Testbedrijf BV',
 			contact: 'Test Contact',
-			vatNumber: 'BE0123456789',
+			vatNumber: 'BE0123456749',
 			invoiceEmail: 'facturen@example.com'
 		});
 		expect(r.customer?.address?.countryCode).toBe('BE');

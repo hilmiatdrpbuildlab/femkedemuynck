@@ -1,0 +1,15 @@
+// Read only by @sveltejs/adapter-cloudflare at build time (vite.config.ts → adapter({ config })).
+// The adapter writes its worker to `main`, so it must NOT point at worker/index.js: that file is
+// our own entry (SvelteKit + the Cron Trigger) and would be overwritten on every build.
+// Deploying uses wrangler.jsonc, whose `main` is worker/index.js.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "femkedemuynck",
+	"compatibility_date": "2026-10-14",
+	"compatibility_flags": ["nodejs_als"],
+	"main": ".svelte-kit/cloudflare/_worker.js",
+	"assets": {
+		"binding": "ASSETS",
+		"directory": ".svelte-kit/cloudflare"
+	}
+}

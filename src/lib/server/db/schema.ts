@@ -288,6 +288,32 @@ export const webhookEvents = pgTable(
 	(t) => [uniqueIndex('webhook_events_provider_event_idx').on(t.provider, t.eventId)]
 );
 
+/**
+ * HeyClients → Scrada bridge: one row per HeyClients transaction we looked at.
+ * `sent`: in Scrada (hash = what was sent, so unchanged sales are not resent).
+ * `held`: not sent because a human must look first (problems says why); retried every run.
+ */
+export const scradaSync = pgTable(
+	'scrada_sync',
+	{
+		saleId: text('sale_id').primaryKey(),
+		status: text('status').notNull(),
+		receiptId: text('receipt_id').notNull().default(''),
+		hash: text('hash').notNull().default(''),
+		scradaId: text('scrada_id').notNull().default(''),
+		/** Belgian day the sale belongs to (YYYY-MM-DD). */
+		saleDay: text('sale_day').notNull(),
+		amountCents: integer('amount_cents').notNull().default(0),
+		problems: jsonb('problems').$type<{ code: string; detail: string }[]>().notNull().default([]),
+		sentAt: ts('sent_at'),
+		/** Problem codes Femke was last e-mailed about (so each problem is mailed once). */
+		notifiedKey: text('notified_key').notNull().default(''),
+		notifiedAt: ts('notified_at'),
+		...timestamps
+	},
+	(t) => [index('scrada_sync_status_idx').on(t.status, t.saleDay)]
+);
+
 export const auditLog = pgTable('audit_log', {
 	id: uuid('id').primaryKey(),
 	actorId: uuid('actor_id'),
