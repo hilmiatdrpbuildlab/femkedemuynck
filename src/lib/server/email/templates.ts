@@ -176,6 +176,13 @@ function heldAdvice(item: ScradaHeldItem, code: string, detail: string): string 
 			return `Het btw-nummer${item.vatAsTyped ? ` “${escapeHtml(item.vatAsTyped)}”` : ''} lijkt niet geldig, dus er is nog niets naar Scrada gestuurd. Pas het btw-nummer aan bij het contact in HeyClients (binnen 7 dagen), dan stuurt de koppeling de verkoop vanzelf door. Is het een particulier, maak het veld dan leeg.`;
 		case 'zero-vat-without-vat-number':
 			return 'HeyClients rekende 0% btw aan zonder geldig btw-nummer. De koppeling stuurt deze verkoop niet door: boek ze zelf in Scrada, of vul binnen 7 dagen het juiste btw-nummer in bij het contact in HeyClients.';
+		case 'not-an-order':
+			return 'Deze betaling kwam niet via het bestelformulier (checkout) van HeyClients, maar bijvoorbeeld via een factuur of betaallink. De koppeling boekt zulke betalingen niet automatisch: boek ze zelf in Scrada.';
+		case 'vat-rate-not-configured': {
+			const rate = /(\d+(?:[.,]\d+)?)%/.exec(detail)?.[1] ?? '?';
+			const what = rate === '0' ? '0% btw (btw verlegd)' : `${escapeHtml(rate)}% btw`;
+			return `HeyClients rekende hier ${what} aan. De koppeling is enkel ingesteld voor 21%, dus deze verkoop is niet doorgestuurd: boek ze zelf in Scrada. Verkoop je vaker aan dit tarief, laat het ons dan weten: dat is een kleine, eenmalige aanpassing.`;
+		}
 		case 'amount-mismatch':
 			return `De bedragen in HeyClients kloppen niet met de betaling (${escapeHtml(detail)}). Niet doorgestuurd: wij bekijken dit en laten je iets weten.`;
 		default:

@@ -170,17 +170,50 @@ describe('transactionToSale', () => {
 		expect(r.sale?.lines[0].vatRate).toBe(0);
 	});
 
-	it('accepts a 0% sale abroad with a proper EU VAT number (reverse charge)', () => {
+	it('holds a 0% reverse-charge sale until 0% is set up in Scrada, then accepts it', () => {
+		const input = {
+			transaction: tx({ amount: 360 }),
+			order: order(360, null, {}, true),
+			contact: contact('NL', 'NL123456789B01', 'Studio NL')
+		};
+		const held = transactionToSale(input, opts);
+		expect(held.problems.map((p) => p.code)).toEqual(['vat-rate-not-configured']);
+		expect(held.sale?.customer?.vatNumber).toBe('NL123456789B01');
+		const ok = transactionToSale(input, { ...opts, allowedVatRates: [21, 0] });
+		expect(ok.problems).toEqual([]);
+	});
+
+	it('holds a sale at a VAT rate that is not set up (e.g. 6%)', () => {
+		const r = transactionToSale(
+			{ transaction: tx({ amount: 1056.82 }), order: order(997, 6) },
+			opts
+		);
+		expect(r.problems).toEqual([
+			{ code: 'vat-rate-not-configured', detail: '6% VAT is not set up in Scrada yet' }
+		]);
+	});
+
+	it('holds a paid HeyClients invoice or payment link (no checkout order), with what Femke needs', () => {
 		const r = transactionToSale(
 			{
-				transaction: tx({ amount: 360 }),
-				order: order(360, null, {}, true),
-				contact: contact('NL', 'NL123456789B01', 'Studio NL')
+				transaction: tx({
+					entityType: 'invoice',
+					entitySourceType: 'invoice',
+					entityId: 'inv1',
+					amount: 57.07
+				}),
+				order: null
 			},
 			opts
 		);
-		expect(r.problems).toEqual([]);
-		expect(r.sale?.customer?.vatNumber).toBe('NL123456789B01');
+		expect(r.sale).toBeNull();
+		expect(r.problems[0].code).toBe('not-an-order');
+		expect(r.payment).toEqual({
+			amountCents: 5707,
+			paidAt: '2026-12-14T07:39:38.392Z',
+			customer: 'Test Koper',
+			kind: 'invoice / invoice'
+		});
 	});
 
 	it('flags refunds and amount mismatches instead of guessing', () => {

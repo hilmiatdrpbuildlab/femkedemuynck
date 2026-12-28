@@ -43,6 +43,8 @@ export interface BridgeEnv {
 	SCRADA_PASSWORD?: string;
 	SCRADA_LIVE_FROM?: string;
 	SCRADA_DRY_RUN?: boolean;
+	/** VAT rates set up in Scrada, e.g. "21" or "21,6". Default "21". Others are held. */
+	SCRADA_VAT_RATES?: string;
 	BREVO_API_KEY?: string;
 	EMAIL_FROM?: string;
 	EMAIL_FROM_NAME?: string;
@@ -186,6 +188,16 @@ async function alertFailure(
 	return 'failure mailed to the team';
 }
 
+/** "21, 6" → [21, 6]; empty or invalid → [21]. */
+export function vatRates(value: string | undefined): number[] {
+	const rates = (value ?? '')
+		.split(/[,;\s]+/)
+		.filter((v) => v.trim() !== '')
+		.map((v) => Number(v))
+		.filter((n) => Number.isFinite(n) && n >= 0 && n <= 100);
+	return rates.length ? [...new Set(rates)] : [21];
+}
+
 const problemKey = (problems: { code: string }[]) =>
 	[...new Set(problems.map((p) => p.code))].sort().join(',');
 
@@ -285,6 +297,7 @@ export async function runScradaBridge(
 			{ ...heyclients, listTransactions: async () => transactions },
 			window,
 			{
+				allowedVatRates: vatRates(env.SCRADA_VAT_RATES),
 				skip: (t) => {
 					if (brusselsDate(t.createdAt) < config.liveFrom) return true;
 					const r = sentRows.get(t._id);
@@ -301,21 +314,35 @@ export async function runScradaBridge(
 		const held: NonNullable<BridgeReport['held']> = [];
 		const ready: Sale[] = [];
 		for (const r of results) {
-			if (!r.sale) {
+			// A paid HeyClients invoice or payment link has no checkout order: held and mailed,
+			// so Femke books it herself (promised by Par, 21 Dec 2026). Other sale-less results
+			// (failed, pending, test) are ignored.
+			const info = r.sale
+				? {
+						day: brusselsDate(r.sale.paidAt),
+						amount: saleTotalCents(r.sale),
+						customer: r.sale.customer?.name ?? '',
+						company: r.sale.customer?.companyName ?? null
+					}
+				: r.payment
+					? {
+							day: brusselsDate(r.payment.paidAt),
+							amount: r.payment.amountCents,
+							customer: r.payment.customer,
+							company: null
+						}
+					: null;
+			if (!info || info.day < config.liveFrom) {
 				counts.ignored++;
 				continue;
 			}
-			const day = brusselsDate(r.sale.paidAt);
-			if (day < config.liveFrom) {
-				counts.ignored++;
-				continue;
-			}
-			if (r.problems.length === 0) {
+			const day = info.day;
+			if (r.sale && r.problems.length === 0) {
 				ready.push(r.sale);
 				continue;
 			}
 			counts.held++;
-			const amount = saleTotalCents(r.sale);
+			const amount = info.amount;
 			held.push({
 				saleId: r.transactionId,
 				day,
@@ -329,8 +356,8 @@ export async function runScradaBridge(
 					transactionId: r.transactionId,
 					day,
 					amount: euro(amount).replace('.', ','),
-					customer: r.sale.customer?.name ?? '',
-					company: r.sale.customer?.companyName,
+					customer: info.customer,
+					company: info.company,
 					vatAsTyped: r.vatNumberAsTyped,
 					alreadyInScrada: Boolean(already),
 					problems: r.problems

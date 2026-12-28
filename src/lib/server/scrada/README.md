@@ -36,15 +36,14 @@ The folder has no `$app` or `$lib` imports, so it can run inside this app or in 
 
 Around it, in this app:
 
-| File                                         | Role                                                                                                                                                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `../heyclients/client.ts`                    | Read-only HeyClients (HighLevel) API client: transactions, orders, contacts                                                                            |
-| `../heyclients/to-sale.ts`                   | HeyClients transaction + order + contact → `Sale`, or `problems` when a human must look                                                                |
-| `../scrada-bridge.ts`                        | One run of the job: window, skip already-sent, hold problems, send, `scrada_sync`, audit                                                               |
-| `src/routes/api/cron/scrada-sync/+server.ts` | `POST`, `Authorization: Bearer $CRON_SECRET`. Returns the run report (ids, amounts, codes)                                                             |
-| `worker/index.js`                            | Worker entry = SvelteKit + `scheduled()`: the hourly Cron Trigger calls the endpoint above                                                             |
-| `wrangler.build.jsonc`                       | Build-only Wrangler config for adapter-cloudflare (its `main` is `.svelte-kit/cloudflare/_worker.js`), so the build never overwrites `worker/index.js` |
-| table `scrada_sync` (`drizzle/0001_…`)       | One row per transaction: `sent` (hash, Scrada id) or `held` (problems)                                                                                 |
+| File                                         | Role                                                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `../heyclients/client.ts`                    | Read-only HeyClients (HighLevel) API client: transactions, orders, contacts                |
+| `../heyclients/to-sale.ts`                   | HeyClients transaction + order + contact → `Sale`, or `problems` when a human must look    |
+| `../scrada-bridge.ts`                        | One run of the job: window, skip already-sent, hold problems, send, `scrada_sync`, audit   |
+| `src/routes/api/cron/scrada-sync/+server.ts` | `POST`, `Authorization: Bearer $CRON_SECRET`. Returns the run report (ids, amounts, codes) |
+| `worker/index.js`                            | Worker entry = SvelteKit + `scheduled()`: the hourly Cron Trigger calls the endpoint above |
+| table `scrada_sync` (`drizzle/0001_…`)       | One row per transaction: `sent` (hash, Scrada id) or `held` (problems)                     |
 
 ## Configuration
 
@@ -73,6 +72,7 @@ Secrets: `npx wrangler secret put NAME` (production) and `.env` (local), never i
 - **One receipt per payment**: each instalment of a 2×/3× plan is its own transaction, so its own receipt on the day it was paid. `receiptID` = `hc-<transaction id>`; resending updates instead of duplicating.
 - Already sent and not changed since → skipped without extra API calls.
 - **Held, not sent** (stored as `held` with the reason, re-checked every run): refunds, amounts that don't add up, an unreadable VAT number, 0% VAT without a valid VAT number. A refund on a sale that was already sent keeps it `sent` with the problem noted: correct it in Scrada by hand.
+- Also held, with a mail to Femke: a paid HeyClients **invoice or payment link** (no checkout order: she books it herself), and a sale at a **VAT rate that is not set up** (`SCRADA_VAT_RATES`, default `21`; 0% reverse charge included). Both were promised to Femke by Par on 21 Dec 2026: only checkout payments are booked automatically, and a new VAT rate needs a one-time change first (add the rate to `SCRADA_VAT_RATES` and its category in Scrada Receipts).
 - **Alerts (Brevo)**: when a sale is held, Femke gets one e-mail per problem (Dutch, with what to do: credit note for a refund, fix the VAT number in HeyClients, …), the team in cc. She asked for this on 17 Dec 2026. A run failure mails the team, at most once per 6 hours. A failed e-mail never stops the run and is retried next run. Alerts also land in the CMS outbox (`email_log`).
 - Every run writes one `audit_log` line (`scrada.sync`) and logs its report (Cloudflare Workers logs, observability is on).
 

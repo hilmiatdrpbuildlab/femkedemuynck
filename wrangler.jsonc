@@ -15,7 +15,9 @@
 	"preview_urls": true,
 	// Hourly at :15 (UTC): HeyClients → Scrada sync, see worker/index.js.
 	"triggers": {
-		"crons": ["15 * * * *"]
+		// Empty: the goosebumpsevents account has no free cron slots (error 10072).
+		// cron-job.org calls /api/cron/scrada-sync instead. On Femke's own account: ["15 * * * *"].
+		"crons": []
 	},
 	"observability": {
 		"enabled": true

@@ -182,11 +182,15 @@ describe('runScradaBridge', () => {
 			order(null, 360),
 			contact('NL', 'NL123456789B01')
 		);
-		const r2 = await runScradaBridge(db, env, {
-			heyclients: fixed.client,
-			scrada: scrada.client,
-			now
-		});
+		const r2 = await runScradaBridge(
+			db,
+			{ ...env, SCRADA_VAT_RATES: '21, 0' },
+			{
+				heyclients: fixed.client,
+				scrada: scrada.client,
+				now
+			}
+		);
 		expect(r2.counts).toMatchObject({ sent: 1, held: 0 });
 		expect(scrada.sent[0][0].convertToInvoice).toBe(true);
 		expect((await db.select().from(schema.scradaSync))[0]).toMatchObject({
@@ -408,5 +412,49 @@ describe('inspectScradaReceipts', () => {
 		expect(r.keys).toEqual(['customer', 'email', 'number', 'receiptID', 'status']);
 		expect(r.fields).toEqual({ status: 'Unprocessed' });
 		expect(JSON.stringify(out)).not.toContain('Secret Person');
+	});
+});
+
+describe('held payments outside the checkout', () => {
+	it('holds and mails a paid HeyClients invoice instead of ignoring it', async () => {
+		const sent: BrevoMessage[] = [];
+		const notify = async (m: BrevoMessage) => (sent.push(m), 'id');
+		const r = await runScradaBridge(
+			db,
+			{ ...env, EMAIL_FROM: 'noreply@example.be', SCRADA_ALERT_TO: 'femke@example.be' },
+			{
+				heyclients: fakeHeyClients(
+					[
+						tx('inv-t1', {
+							entityType: 'invoice',
+							entitySourceType: 'invoice',
+							entityId: 'inv1',
+							amount: 57.07
+						})
+					],
+					order(21),
+					contact()
+				).client,
+				scrada: fakeScrada().client,
+				now,
+				notify
+			}
+		);
+		expect(r.counts).toMatchObject({ held: 1, ignored: 0 });
+		expect(r.held?.[0]).toMatchObject({ saleId: 'inv-t1', amount: '€57.07' });
+		expect(sent).toHaveLength(1);
+		expect(sent[0].html).toContain('bestelformulier');
+		expect((await db.select().from(schema.scradaSync))[0]).toMatchObject({
+			status: 'held',
+			amountCents: 5707
+		});
+	});
+
+	it('reads the configured VAT rates', async () => {
+		const { vatRates } = await import('./scrada-bridge');
+		expect(vatRates(undefined)).toEqual([21]);
+		expect(vatRates('21, 6;0')).toEqual([21, 6, 0]);
+		expect(vatRates('abc')).toEqual([21]);
+		expect(vatRates('')).toEqual([21]);
 	});
 });

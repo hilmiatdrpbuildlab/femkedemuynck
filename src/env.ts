@@ -54,6 +54,7 @@ export const variables = defineEnvVars({
 		schema: (v) => optional(v) !== '0',
 		description: 'Default on: map and log, send nothing. Set to 0 to really send receipts.'
 	},
+	SCRADA_VAT_RATES: { schema: optional, description: 'VAT rates set up in Scrada, comma-separated (default "21"). Sales at other rates are held.' },
 	BREVO_API_KEY: { schema: optional, description: 'Brevo API key (transactional e-mail). Used for the Scrada bridge alerts.' },
 	EMAIL_FROM: { schema: optional, description: 'Sender address for alerts; must be a verified sender/domain in Brevo.' },
 	EMAIL_FROM_NAME: { schema: optional, description: 'Sender name for alerts.' },

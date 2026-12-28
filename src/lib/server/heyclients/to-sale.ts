@@ -22,6 +22,12 @@ import { transactionStatus, type HcContact, type HcOrder, type HcTransaction } f
 export interface HeyClientsSaleOptions {
 	/** Id of the contact custom field that holds the VAT number (Femke's account). */
 	vatNumberFieldId: string;
+	/**
+	 * VAT rates the Scrada side is set up for (category per rate in Scrada Receipts). Sales at any
+	 * other rate are held: Femke was told (Par, 21 Dec 2026) that only 21% is set up and that a new
+	 * rate needs a one-time change first. Default [21].
+	 */
+	allowedVatRates: number[];
 }
 
 export type HcProblem =
@@ -31,7 +37,8 @@ export type HcProblem =
 	| 'not-an-order'
 	| 'amount-mismatch'
 	| 'vat-number-unclear'
-	| 'zero-vat-without-vat-number';
+	| 'zero-vat-without-vat-number'
+	| 'vat-rate-not-configured';
 
 export interface HcSaleResult {
 	transactionId: string;
@@ -40,6 +47,11 @@ export interface HcSaleResult {
 	problems: { code: HcProblem; detail: string }[];
 	/** The VAT number field exactly as typed (for the alert to Femke; not in logs or reports). */
 	vatNumberAsTyped?: string;
+	/**
+	 * For a paid transaction that is not a checkout order (a HeyClients invoice or payment link):
+	 * what Femke needs to recognise it in the alert. Such payments are held, never sent.
+	 */
+	payment?: { amountCents: number; paidAt: string; customer: string; kind: string };
 }
 
 /** Contact custom field that held the VAT numbers in Femke's account (Dec 2026 probe). */
@@ -119,7 +131,7 @@ function customerFrom(
 	order: HcOrder,
 	contact: HcContact | null | undefined,
 	t: HcTransaction,
-	options: HeyClientsSaleOptions
+	options: Pick<HeyClientsSaleOptions, 'vatNumberFieldId'>
 ): { customer: SaleCustomer; vatRaw?: string } {
 	const snap = { ...(order.contactSnapshot ?? {}), ...(contact ?? {}) } as Record<string, unknown>;
 	const countryCode = (str(snap.country) ?? 'BE').toUpperCase();
@@ -175,7 +187,15 @@ export function transactionToSale(
 	}
 	if (t.entityType !== 'order' || !order) {
 		problems.push({ code: 'not-an-order', detail: `entityType "${t.entityType}"` });
-		return result(null);
+		return {
+			...result(null),
+			payment: {
+				amountCents: cents(t.amount ?? 0),
+				paidAt: t.createdAt,
+				customer: str(t.contactName) ?? '',
+				kind: [t.entityType, t.entitySourceType].filter(Boolean).join(' / ') || 'unknown'
+			}
+		};
 	}
 
 	const taxes = (order.taxSummary as HcTaxLine[] | undefined) ?? [];
@@ -241,10 +261,19 @@ export function transactionToSale(
 			detail: `VAT number field does not look like a VAT number (country ${customer.countryCode})`
 		});
 	}
+	const allowedRates = options?.allowedVatRates?.length ? options.allowedVatRates : [21];
 	if (vatRate === 0 && !vat.vatNumber) {
 		problems.push({
 			code: 'zero-vat-without-vat-number',
 			detail: `HeyClients charged 0% VAT to a buyer in ${customer.countryCode} without a valid VAT number`
+		});
+	} else if (!Number.isNaN(vatRate) && !allowedRates.includes(vatRate)) {
+		problems.push({
+			code: 'vat-rate-not-configured',
+			detail:
+				vatRate === 0
+					? `0% VAT (reverse charge, buyer in ${customer.countryCode}) is not set up in Scrada yet`
+					: `${vatRate}% VAT is not set up in Scrada yet`
 		});
 	}
 

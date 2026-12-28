@@ -13,7 +13,8 @@ import {
 	SCRADA_DRY_RUN,
 	SCRADA_ENVIRONMENT,
 	SCRADA_LIVE_FROM,
-	SCRADA_PASSWORD
+	SCRADA_PASSWORD,
+	SCRADA_VAT_RATES
 } from '$app/env/private';
 import { sha256 } from '$lib/server/crypto';
 import { inspectScradaReceipts, runScradaBridge } from '$lib/server/scrada-bridge';
@@ -62,6 +63,7 @@ export const POST: RequestHandler = async ({ request, locals, url }) => {
 		SCRADA_PASSWORD,
 		SCRADA_LIVE_FROM,
 		SCRADA_DRY_RUN,
+		SCRADA_VAT_RATES,
 		BREVO_API_KEY,
 		EMAIL_FROM,
 		EMAIL_FROM_NAME,
