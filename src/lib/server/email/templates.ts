@@ -183,6 +183,8 @@ function heldAdvice(item: ScradaHeldItem, code: string, detail: string): string 
 			const what = rate === '0' ? '0% btw (btw verlegd)' : `${escapeHtml(rate)}% btw`;
 			return `HeyClients rekende hier ${what} aan. De koppeling is enkel ingesteld voor 21%, dus deze verkoop is niet doorgestuurd: boek ze zelf in Scrada. Verkoop je vaker aan dit tarief, laat het ons dan weten: dat is een kleine, eenmalige aanpassing.`;
 		}
+		case 'foreign-vat-number':
+			return `Het btw-nummer${item.vatAsTyped ? ` “${escapeHtml(item.vatAsTyped)}”` : ''} komt uit een ander land dan België. Zo'n bedrijf krijgt normaal een factuur aan 0% (btw verlegd), maar HeyClients rekende 21% aan. Daarom is deze verkoop niet naar Scrada gestuurd. Controleer het btw-nummer via VIES (ec.europa.eu/taxation_customs/vies), maak zelf de factuur aan 0% en betaal de btw terug. Is het nummer niet geldig, boek de verkoop dan zelf aan 21%. Laat het btw-nummer in HeyClients staan: als je het leegmaakt, stuurt de koppeling de verkoop alsnog door aan 21%.`;
 		case 'amount-mismatch':
 			return `De bedragen in HeyClients kloppen niet met de betaling (${escapeHtml(detail)}). Niet doorgestuurd: wij bekijken dit en laten je iets weten.`;
 		default:

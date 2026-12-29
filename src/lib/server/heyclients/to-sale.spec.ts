@@ -183,6 +183,36 @@ describe('transactionToSale', () => {
 		expect(ok.problems).toEqual([]);
 	});
 
+	it('holds a 21% sale to a company with a VAT number from another country', () => {
+		const r = transactionToSale(
+			{
+				transaction: tx({ amount: 1206.37 }),
+				order: order(997, 21),
+				contact: contact('NL', 'NL123456789B01', 'Studio NL')
+			},
+			opts
+		);
+		expect(r.problems).toEqual([
+			{
+				code: 'foreign-vat-number',
+				detail: 'VAT number from NL charged at 21%: should be a 0% reverse-charge invoice'
+			}
+		]);
+		expect(r.vatNumberAsTyped).toBe('NL123456789B01');
+	});
+
+	it('does not hold a 21% sale with a Belgian VAT number', () => {
+		const r = transactionToSale(
+			{
+				transaction: tx({ amount: 1206.37 }),
+				order: order(997, 21),
+				contact: contact('BE', 'BE0123456749', 'Koper BV')
+			},
+			opts
+		);
+		expect(r.problems).toEqual([]);
+	});
+
 	it('holds a sale at a VAT rate that is not set up (e.g. 6%)', () => {
 		const r = transactionToSale(
 			{ transaction: tx({ amount: 1056.82 }), order: order(997, 6) },

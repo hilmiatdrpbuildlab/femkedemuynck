@@ -38,7 +38,8 @@ export type HcProblem =
 	| 'amount-mismatch'
 	| 'vat-number-unclear'
 	| 'zero-vat-without-vat-number'
-	| 'vat-rate-not-configured';
+	| 'vat-rate-not-configured'
+	| 'foreign-vat-number';
 
 export interface HcSaleResult {
 	transactionId: string;
@@ -274,6 +275,16 @@ export function transactionToSale(
 				vatRate === 0
 					? `0% VAT (reverse charge, buyer in ${customer.countryCode}) is not set up in Scrada yet`
 					: `${vatRate}% VAT is not set up in Scrada yet`
+		});
+	}
+	// HeyClients charges every buyer 21%, also companies with a VAT number from another country,
+	// who should get a 0% reverse-charge invoice (Femke, 28 Dec 2026). Hold those sales so she can
+	// make that invoice herself and refund the VAT; sending them would put a 21% invoice in Scrada.
+	// Only the format of a foreign number is checked, not whether it is registered (VIES).
+	if (vat.vatNumber && !vat.vatNumber.startsWith('BE') && vatRate !== 0) {
+		problems.push({
+			code: 'foreign-vat-number',
+			detail: `VAT number from ${vat.vatNumber.slice(0, 2)} charged at ${vatRate}%: should be a 0% reverse-charge invoice`
 		});
 	}
 
